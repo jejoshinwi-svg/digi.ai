@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digi AI — Master Prompt, Image & Video Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050b18;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.14), transparent 38%),
+                radial-gradient(circle at 85% 20%, rgba(139, 92, 246, 0.14), transparent 40%),
+                linear-gradient(rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(34, 211, 238, 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .glass-panel {
+            background: rgba(11, 21, 41, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            box-shadow: 0 12px 35px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+        .neon-btn {
+            background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 50%, #8b5cf6 100%);
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.35);
+        }
+        .neon-btn:hover {
+            box-shadow: 0 0 28px rgba(56, 189, 248, 0.55);
+        }
+        /* Scrollbar halus */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.55);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100 antialiased">
+
+    <div class="mx-auto flex min-h-screen max-w-[1600px] flex-col px-3 py-3 sm:px-5 sm:py-4">
+
+        <!-- Header -->
+        <header class="mb-3 flex flex-col gap-3 rounded-2xl glass-panel px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-cyan-400/40 bg-slate-950/90 shadow-lg shadow-cyan-500/20">
+                    <!-- Logo SVG Digi.AI (Globe Digital + Cincin Pelangi) -->
+                    <svg viewBox="0 0 64 64" class="h-10 w-10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Digi AI">
+                        <defs>
+                            <radialGradient id="globeGlow" cx="50%" cy="40%" r="55%">
+                                <stop offset="0%" stop-color="#38bdf8"/>
+                                <stop offset="65%" stop-color="#0284c7"/>
+                                <stop offset="100%" stop-color="#0f172a"/>
+                            </radialGradient>
+                            <linearGradient id="ringGrad" x1="8" y1="52" x2="56" y2="52" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#f43f5e"/>
+                                <stop offset="28%" stop-color="#f59e0b"/>
+                                <stop offset="55%" stop-color="#22c55e"/>
+                                <stop offset="78%" stop-color="#06b6d4"/>
+                                <stop offset="100%" stop-color="#a855f7"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Cincin pelangi bawah -->
+                        <ellipse cx="32" cy="52" rx="22" ry="5" stroke="url(#ringGrad)" stroke-width="2.5" opacity="0.95"/>
+                        <ellipse cx="32" cy="52" rx="14" ry="2.6" stroke="#38bdf8" stroke-width="1" opacity="0.7"/>
+                        <!-- Bola dunia -->
+                        <circle cx="32" cy="27" r="18" fill="url(#globeGlow)" stroke="#7dd3fc" stroke-width="1.2"/>
+                        <ellipse cx="32" cy="27" rx="9" ry="18" stroke="#bae6fd" stroke-width="0.7" opacity="0.45"/>
+                        <line x1="14" y1="27" x2="50" y2="27" stroke="#bae6fd" stroke-width="0.7" opacity="0.45"/>
+                        <line x1="17" y1="18" x2="47" y2="18" stroke="#bae6fd" stroke-width="0.6" opacity="0.35"/>
+                        <line x1="17" y1="36" x2="47" y2="36" stroke="#bae6fd" stroke-width="0.6" opacity="0.35"/>
+                        <!-- Teks DIGI.AI -->
+                        <text x="32" y="29.5" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="8.2" letter-spacing="0.4">DIGI.AI</text>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-display text-lg font-bold tracking-wider text-white sm:text-xl">DIGI AI</h1>
+                    <p class="truncate text-xs text-cyan-200/80">Rancang ide cerita lalu generate prompt gambar &amp; video sekaligus</p>
+                </div>
+            </div>
+
+            <!-- Kontrol Header (responsif HP) -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Auto 1 Jam -->
+                <div class="flex items-center gap-2 rounded-full border border-cyan-400/25 bg-slate-900/70 px-3 py-1.5">
+                    <label class="relative inline-flex cursor-pointer items-center gap-2">
+                        <input id="toggle-auto-topic" type="checkbox" class="peer sr-only">
+                        <div class="peer h-5 w-9 rounded-full bg-slate-700 after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-all peer-checked:bg-cyan-500 peer-checked:after:translate-x-4"></div>
+                        <span class="whitespace-nowrap text-[11px] font-semibold text-slate-200">Auto 1 Jam</span>
+                    </label>
+                    <span id="auto-timer-display" class="rounded-full bg-slate-950/90 px-2 py-0.5 font-mono text-[11px] font-bold text-cyan-300">60:00</span>
+                    <button id="btn-next-topic" type="button" title="Ganti topik sekarang" class="whitespace-nowrap rounded-full border border-cyan-400/30 bg-cyan-950/60 px-2 py-0.5 text-[11px] font-medium text-cyan-200 transition hover:bg-cyan-400 hover:text-slate-950">
+                        <i data-lucide="skip-forward" class="inline h-3 w-3"></i>
+                    </button>
+                    <button id="btn-manage-topics" type="button" title="Kelola antrean topik" class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-cyan-400/30 bg-cyan-950/60 px-2 py-0.5 text-[11px] font-medium text-cyan-200 transition hover:bg-cyan-400 hover:text-slate-950">
+                        <i data-lucide="list-plus" class="h-3 w-3"></i>
+                        <span>Antrean</span>
+                    </button>
+                </div>
+
+                <!-- Reset Obrolan -->
+                <button id="btn-reset-chat" type="button" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-slate-900/75 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-cyan-400/50 hover:text-cyan-200">
+                    <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
+                    <span>Reset Obrolan</span>
+                </button>
+
+                <!-- Salin Semua Video -->
+                <button id="btn-copy-all-videos" type="button" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-violet-400/35 bg-violet-950/50 px-3 py-1.5 text-xs font-medium text-violet-100 transition hover:bg-violet-500 hover:text-white">
+                    <i data-lucide="copy-check" class="h-3.5 w-3.5"></i>
+                    <span>Salin Semua Video</span>
+                </button>
+
+                <!-- Share Link digi.ai -->
+                <button id="btn-share-link" type="button" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-cyan-400/40 bg-cyan-950/55 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-400 hover:text-slate-950">
+                    <i data-lucide="link" class="h-3.5 w-3.5"></i>
+                    <span>digi.ai</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main 3-Column Grid -->
+        <main class="grid flex-1 grid-cols-1 gap-3 lg:grid-cols-12">
+
+            <!-- KOLOM 1: MASTER PROMPT -->
+            <section class="flex flex-col lg:col-span-4">
+                <div class="mb-2 flex justify-center">
+                    <div class="inline-flex items-center gap-2 rounded-full border border-cyan-400/40 bg-gradient-to-r from-cyan-950/80 to-indigo-950/80 px-4 py-1 text-xs font-bold tracking-wider text-cyan-200 shadow-lg">
+                        <i data-lucide="lightbulb" class="h-3.5 w-3.5 text-cyan-300"></i>
+                        <span>MASTER PROMPT</span>
+                    </div>
+                </div>
+
+                <div class="flex h-[560px] flex-col overflow-hidden rounded-3xl glass-panel lg:h-[calc(100vh-145px)]">
+                    <!-- Sub-header -->
+                    <div class="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
+                        <span class="text-[11px] font-semibold tracking-wider text-slate-300">KOLOM OBROLAN</span>
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-300">
+                            <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+                            AI Siap
+                        </span>
+                    </div>
+
+                    <!-- Daftar Pesan Chat -->
+                    <div id="chat-messages" class="flex-1 space-y-3 overflow-y-auto p-3.5 text-sm">
+                        <div class="max-w-[92%] rounded-2xl border border-cyan-400/20 bg-slate-900/80 px-3.5 py-2.5 text-slate-200">
+                            <p class="leading-relaxed">Halo! Ceritakan ide konten, skrip, atau gaya visual yang Anda inginkan.</p>
+                            <p class="mt-2 leading-relaxed text-slate-300">Setelah siap, klik tombol <strong>Generate</strong> di bawah untuk otomatis mengisi prompt <strong>5 gambar</strong> di Kolom 2 dan <strong>5 adegan video</strong> di Kolom 3.</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Episode Chips -->
+                    <div class="flex flex-wrap gap-1.5 border-t border-white/5 px-3 pt-2">
+                        <button type="button" data-episode="1" class="episode-btn rounded-full border border-white/15 bg-slate-900/80 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-200">🎬 Episode 1 (40s)</button>
+                        <button type="button" data-episode="2" class="episode-btn rounded-full border border-white/15 bg-slate-900/80 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-200">🎬 Episode 2 (40s)</button>
+                        <button type="button" data-episode="3" class="episode-btn rounded-full border border-white/15 bg-slate-900/80 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-200">🎬 Episode 3 (40s)</button>
+                        <button type="button" data-episode="4" class="episode-btn rounded-full border border-white/15 bg-slate-900/80 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-200">🎬 Episode 4 (40s)</button>
+                        <button type="button" data-episode="5" class="episode-btn rounded-full border border-white/15 bg-slate-900/80 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-200">🎬 Episode 5 (40s)</button>
+                    </div>
+
+                    <!-- Preview Gambar Referensi -->
+                    <div id="ref-image-preview-wrap" class="mx-3 mt-2 hidden items-center gap-2 rounded-xl border border-cyan-400/30 bg-slate-900/90 p-2">
+                        <img id="ref-image-preview" src="" alt="Preview referensi" class="h-12 w-12 rounded-lg object-cover">
+                        <div class="min-w-0 flex-1">
+                            <p id="ref-image-name" class="truncate text-xs font-medium text-cyan-200">referensi.png</p>
+                            <p class="text-[10px] text-slate-400">Akan dikirim sebagai referensi visual</p>
+                        </div>
+                        <button id="btn-remove-ref-image" type="button" class="rounded-full p-1 text-slate-400 hover:bg-white/10 hover:text-white" title="Hapus gambar">
+                            <i data-lucide="x" class="h-4 w-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Form Input Chat -->
+                    <form id="chat-form" class="flex items-center gap-2 p-3">
+                        <input id="ref-image-input" type="file" accept="image/*" class="hidden">
+                        <button id="btn-upload-image" type="button" title="Upload gambar referensi" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-slate-900/85 text-cyan-300 transition hover:border-cyan-400 hover:bg-cyan-950/60">
+                            <i data-lucide="image-plus" class="h-4 w-4"></i>
+                        </button>
+                        <input id="chat-input" type="text" placeholder="Tulis ide cerita atau minta naskah..." class="min-w-0 flex-1 rounded-xl border border-white/15 bg-slate-950/85 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:border-cyan-400 focus:outline-none">
+                        <button type="submit" title="Kirim pesan" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500 text-slate-950 transition hover:bg-cyan-400 active:scale-95">
+                            <i data-lucide="send" class="h-4 w-4"></i>
+                        </button>
+                    </form>
+
+                    <!-- Footer: Pilihan Rasio & Tombol Generate -->
+                    <div class="flex items-center justify-between gap-2 border-t border-white/10 bg-slate-950/50 px-3 py-2.5">
+                        <div class="inline-flex rounded-xl border border-white/10 bg-slate-900/90 p-0.5">
+                            <button type="button" data-frame="9:16" class="frame-btn rounded-lg bg-cyan-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 transition">9:16</button>
+                            <button type="button" data-frame="16:9" class="frame-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition hover:text-white">16:9</button>
+                        </div>
+                        <button id="btn-generate" type="button" class="neon-btn inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold tracking-wide text-white transition active:scale-[0.98]">
+                            <i data-lucide="sparkles" class="h-4 w-4"></i>
+                            <span>GENERATE 5 GAMBAR &amp; VIDEO</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- KOLOM 2: IMAGE PROMPT -->
+            <section class="flex flex-col lg:col-span-4">
+                <div class="mb-2 flex justify-center">
+                    <div class="inline-flex items-center gap-2 rounded-full border border-violet-400/40 bg-gradient-to-r from-violet-950/80 to-slate-900/80 px-4 py-1 text-xs font-bold tracking-wider text-violet-200 shadow-lg">
+                        <i data-lucide="image" class="h-3.5 w-3.5 text-violet-300"></i>
+                        <span>IMAGE (5 PROMPT)</span>
+                    </div>
+                </div>
+
+                <div class="flex h-[480px] flex-col overflow-hidden rounded-3xl glass-panel lg:h-[calc(100vh-145px)]">
+                    <div class="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
+                        <span class="text-[11px] font-semibold tracking-wider text-slate-300">PROMPT 5 GAMBAR</span>
+                        <button id="btn-copy-image" type="button" class="inline-flex items-center gap-1 rounded-full border border-violet-400/35 bg-violet-950/60 px-2.5 py-1 text-[11px] font-semibold text-violet-200 transition hover:bg-violet-500 hover:text-white">
+                            <i data-lucide="copy" class="h-3 w-3"></i>
+                            <span>Salin</span>
+                        </button>
+                    </div>
+                    <div id="image-prompt-content" class="flex-1 overflow-y-auto whitespace-pre-wrap p-4 text-xs leading-relaxed text-slate-200">
+                        <p class="text-slate-400">Belum ada prompt gambar. Tulis ide di kolom Master Prompt lalu klik <strong>GENERATE</strong> untuk membuat 5 prompt gambar berurutan.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- KOLOM 3: VIDEO SCENES -->
+            <section class="flex flex-col lg:col-span-4">
+                <div class="mb-2 flex justify-center">
+                    <div class="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-gradient-to-r from-emerald-950/80 to-slate-900/80 px-4 py-1 text-xs font-bold tracking-wider text-emerald-200 shadow-lg">
+                        <i data-lucide="clapperboard" class="h-3.5 w-3.5 text-emerald-300"></i>
+                        <span>VIDEO (5 ADEGAN × 8s)</span>
+                    </div>
+                </div>
+
+                <div class="flex h-[520px] flex-col overflow-hidden rounded-3xl glass-panel lg:h-[calc(100vh-145px)]">
+                    <div class="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
+                        <span class="text-[11px] font-semibold tracking-wider text-slate-300">SKENARIO VIDEO (40 DETIK)</span>
+                        <span id="video-frame-badge" class="rounded-full border border-emerald-400/30 bg-emerald-950/60 px-2 py-0.5 text-[10px] font-bold text-emerald-300">9:16</span>
+                    </div>
+                    <div id="video-cards-container" class="flex-1 space-y-2.5 overflow-y-auto p-3.5">
+                        <p class="p-1 text-xs text-slate-400">Belum ada adegan video. Klik <strong>GENERATE</strong> setelah Anda berdiskusi di kolom Master Prompt.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Modal Kelola Antrean Topik -->
+    <div id="topic-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+        <div class="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-blue-400/35 bg-[#0d1930] shadow-2xl">
+            <div class="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="list-video" class="h-4 w-4 text-blue-300"></i>
+                    <h3 class="text-sm font-bold text-white">Kelola Antrean Topik</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-reload-conspiracy" type="button" title="Ganti seluruh antrean dengan topik konspirasi acak" class="inline-flex items-center gap-1 rounded-full border border-cyan-400/40 bg-cyan-950/60 px-2.5 py-1 text-[11px] font-semibold text-cyan-200 transition hover:bg-cyan-400 hover:text-slate-950 active:scale-95">
+                        <i data-lucide="refresh-cw" class="h-3 w-3"></i>
+                        <span>Next</span>
+                    </button>
+                    <button id="btn-close-modal" type="button" class="rounded-full p-1 text-slate-400 transition hover:bg-white/10 hover:text-white">
+                        <i data-lucide="x" class="h-4 w-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="border-b border-white/10 p-4">
+                <form id="add-topic-form" class="flex gap-2">
+                    <input id="new-topic-input" type="text" placeholder="Tambah topik baru (mis. Misteri kota tua, Tips hemat)..." class="min-w-0 flex-1 rounded-full border border-blue-400/30 bg-slate-950/80 px-4 py-2 text-xs text-white placeholder-slate-400 focus:border-cyan-400 focus:outline-none">
+                    <button type="submit" class="inline-flex shrink-0 items-center gap-1 rounded-full bg-blue-400 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-cyan-300">
+                        <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+                        <span>Tambah</span>
+                    </button>
+                </form>
+                <p id="active-topic-label" class="mt-2.5 text-[11px] text-slate-400">Klik angka topik untuk memasukkannya langsung ke kolom Master Prompt.</p>
+            </div>
+
+            <div id="topic-list" class="flex-1 space-y-2 overflow-y-auto p-4"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-full border border-cyan-400/40 bg-slate-950/95 px-4 py-2 text-xs font-semibold text-cyan-200 opacity-0 shadow-2xl transition-all duration-300"></div>
+
+    <script>
+        // Inisialisasi ikon Lucide
+        lucide.createIcons();
+
+        // Referensi DOM
+        const chatMessagesEl = document.getElementById('chat-messages');
+        const chatFormEl = document.getElementById('chat-form');
+        const chatInputEl = document.getElementById('chat-input');
+        const refImageInputEl = document.getElementById('ref-image-input');
+        const btnUploadImageEl = document.getElementById('btn-upload-image');
+        const refImagePreviewWrapEl = document.getElementById('ref-image-preview-wrap');
+        const refImagePreviewEl = document.getElementById('ref-image-preview');
+        const refImageNameEl = document.getElementById('ref-image-name');
+        const btnRemoveRefImageEl = document.getElementById('btn-remove-ref-image');
+        const btnGenerateEl = document.getElementById('btn-generate');
+        const imagePromptContentEl = document.getElementById('image-prompt-content');
+        const btnCopyImageEl = document.getElementById('btn-copy-image');
+        const videoCardsContainerEl = document.getElementById('video-cards-container');
+        const btnCopyAllVideosEl = document.getElementById('btn-copy-all-videos');
+        const btnResetChatEl = document.getElementById('btn-reset-chat');
+        const btnShareLinkEl = document.getElementById('btn-share-link');
+        const videoFrameBadgeEl = document.getElementById('video-frame-badge');
+
+        // Kontrol Auto Topik & Modal
+        const toggleAutoTopicEl = document.getElementById('toggle-auto-topic');
+        const autoTimerDisplayEl = document.getElementById('auto-timer-display');
+        const btnNextTopicEl = document.getElementById('btn-next-topic');
+        const btnManageTopicsEl = document.getElementById('btn-manage-topics');
+        const topicModalEl = document.getElementById('topic-modal');
+        const btnReloadConspiracyEl = document.getElementById('btn-reload-conspiracy');
+        const btnCloseModalEl = document.getElementById('btn-close-modal');
+        const addTopicFormEl = document.getElementById('add-topic-form');
+        const newTopicInputEl = document.getElementById('new-topic-input');
+        const activeTopicLabelEl = document.getElementById('active-topic-label');
+        const topicListEl = document.getElementById('topic-list');
+        const toastEl = document.getElementById('toast');
+
+        // State Aplikasi
+        const apiKey = ""; // Disediakan otomatis oleh environment Canvas saat kosong
+        let selectedFrame = '9:16';
+        let pendingRefImage = null; // { base64, mimeType, dataUrl, name }
+        let chatHistory = [];
+        let lastVideoScenes = [];
+        let lastImagePromptText = '';
+        let firstGeneratedUserText = '';
+        let firstGeneratedAiReply = '';
+        let firstGeneratedBubbleEl = null;
+        let currentTopicIndex = -1;
+        let autoIntervalId = null;
+        let autoSecondsLeft = 3600;
+        let toastTimer = null;
+
+        const topicQueue = [
+            "Fiksi Sci-Fi: Kurir paket di Jakarta tahun 2089 yang menemukan kucing robot bisa bicara di tengah hujan neon (Cinematic Cyberpunk, 9:16)",
+            "Edukasi 3D: Apa jadinya kalau gravitasi bumi tiba-tiba hilang selama 5 detik di jam pulang kantor? (Pixar 3D style, 9:16)",
+            "Komedi Lokal: Dua sahabat mencoba bikin konten masak estetik di kosan, tapi malah bikin alarm kebakaran bunyi (Slice of life, 9:16)",
+            "Misteri pendek: Suara ketukan di pintu kamar hotel lantai 13 (Dark cinematic, 9:16)",
+            "Kuliner estetik: Proses pembuatan ramen kuah pedas malam hari (Hyper-realistic macro, 9:16)"
+        ];
+
+        const conspiracyTopicPool = [
+            "Konspirasi Antartika: Tembok es raksasa dan laporan rahasia ekspedisi yang ditutup-tutupi (Dark cinematic, 9:16)",
+            "Teori Simulasi: Bukti-bukti 'glitch in the matrix' yang sering terjadi di sekitar kita tanpa disadari (Sci-fi mystery, 9:16)",
+            "Konspirasi Piramida Mesir: Teknologi kuno yang diduga melampaui peradaban modern (Epic mystery cinematic, 9:16)",
+            "Misteri Segitiga Bermuda: Hilangnya pesawat & kapal di zona anomali magnetik laut dalam (Suspense cinematic, 9:16)",
+            "Konspirasi Sinyal Luar Angkasa: Pesan radio misterius dari luar tata surya yang dirahasiakan (Thriller sci-fi, 9:16)",
+            "Teori Time Traveler: Foto-foto lawas abad ke-20 yang diduga menampilkan benda masa depan (Vintage mystery, 9:16)",
+            "Konspirasi Kota Bawah Tanah: Jaringan terowongan rahasia kuno di bawah kota-kota besar dunia (Dark investigative, 9:16)",
+            "Misteri Proyek Cuaca: Apakah awan dan badai besar benar-benar murni fenomena alam? (Dramatic moody cinematic, 9:16)",
+            "Konspirasi Perpustakaan Rahasia: Arsip sejarah dunia yang diduga hilang dari buku pelajaran (Noir cinematic, 9:16)",
+            "Misteri Sisi Gelap Bulan: Anomali struktur bayangan yang terekam kamera misi antariksa (Space mystery, 9:16)"
+        ];
+
+        // Notifikasi Toast
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.remove('opacity-0', 'translate-y-4');
+            toastEl.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.remove('opacity-100', 'translate-y-0');
+                toastEl.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        }
+
+        // Helper Copy Clipboard yang kompatibel iFrame
+        function copyTextToClipboard(text) {
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        showToast('Berhasil disalin ke clipboard!');
+                    }).catch(() => fallbackCopy(text));
+                } else {
+                    fallbackCopy(text);
+                }
+            } catch (err) {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Berhasil disalin ke clipboard!');
+            } catch (e) {
+                showToast('Gagal menyalin teks.');
+            }
+            document.body.removeChild(ta);
+        }
+
+        // Helper Tambah Pesan ke Kolom Chat
+        function appendMessage(role, text, imageDataUrl = null) {
+            const wrapper = document.createElement('div');
+            if (role === 'user') {
+                wrapper.className = 'ml-auto max-w-[90%] rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 px-3.5 py-2.5 text-white shadow-md';
+            } else {
+                wrapper.className = 'max-w-[92%] rounded-2xl border border-cyan-400/20 bg-slate-900/85 px-3.5 py-2.5 text-slate-200';
+            }
+
+            if (imageDataUrl) {
+                const img = document.createElement('img');
+                img.src = imageDataUrl;
+                img.alt = 'Referensi gambar';
+                img.className = 'mb-2 max-h-48 w-auto rounded-xl border border-white/20 object-cover';
+                wrapper.appendChild(img);
+            }
+
+            const p = document.createElement('p');
+            p.className = 'whitespace-pre-wrap leading-relaxed';
+            p.textContent = text;
+            wrapper.appendChild(p);
+
+            chatMessagesEl.appendChild(wrapper);
+            chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+            return wrapper;
+        }
+
+        // Kompres ringan gambar referensi sebelum dikirim ke API
+        function compressImage(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Format gambar tidak didukung.'));
+                    img.onload = () => {
+                        const maxDim = 960;
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w >= h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                        const base64 = dataUrl.split(',')[1];
+                        resolve({ base64, mimeType: 'image/jpeg', dataUrl, name: file.name });
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Panggilan Gemini API dengan Exponential Backoff Retry
+        async function callGeminiWithRetry(payload, maxRetries = 2) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            let lastErr = null;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const resp = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!resp.ok) {
+                        const errBody = await resp.text();
+                        if ((resp.status === 429 || resp.status >= 500) && attempt < maxRetries) {
+                            await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+                            continue;
+                        }
+                        throw new Error(`HTTP ${resp.status}: ${errBody.slice(0, 180)}`);
+                    }
+                    return await resp.json();
+                } catch (err) {
+                    lastErr = err;
+                    if (attempt < maxRetries) {
+                        await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+                    }
+                }
+            }
+            throw lastErr || new Error('Koneksi API gagal.');
+        }
+
+        // Kirim Pesan Chat (Master Prompt -> Gemini)
+        async function handleSendMessage(e) {
+            e.preventDefault();
+            const text = chatInputEl.value.trim();
+            if (!text && !pendingRefImage) return;
+
+            const refImg = pendingRefImage;
+            const userText = text || 'Buat cerita dan naskah berdasarkan referensi gambar ini.';
+
+            appendMessage('user', userText, refImg ? refImg.dataUrl : null);
+            chatInputEl.value = '';
+            clearPendingRefImage();
+
+            const userParts = [{ text: userText }];
+            if (refImg) {
+                userParts.push({
+                    inlineData: { mimeType: refImg.mimeType, data: refImg.base64 }
+                });
+            }
+            chatHistory.push({ role: 'user', parts: userParts });
+
+            const loadingBubble = appendMessage('ai', 'Sedang menyusun naskah & ide...');
+
+            const systemPrompt = `Anda adalah Digi AI, asisten penulis naskah kreatif profesional untuk konten video pendek (40 detik = 5 adegan x 8 detik) dengan rasio frame aktif ${selectedFrame}.
+Jawab dalam Bahasa Indonesia yang jelas, terstruktur, dan langsung bisa diproduksi.
+Jika pengguna meminta naskah/skrip/cerita, tulis langsung 5 adegan berurutan (Adegan 1 s.d. Adegan 5, masing-masing 8 detik) lengkap dengan deskripsi visual, aksi, dan dialog/narasi.
+Jika pengguna menyebutkan gaya visual tertentu seperti "3D Pixar" / "Disney" / "animasi", kunci gaya tersebut secara konsisten pada SELURUH 5 adegan.`;
+
+            try {
+                const payload = {
+                    contents: chatHistory,
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                };
+                const result = await callGeminiWithRetry(payload);
+                const reply = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!reply) throw new Error('Respons AI kosong.');
+
+                loadingBubble.querySelector('p').textContent = reply;
+                chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+                // Simpan balasan pertama kali yang di-generate untuk tombol Episode 1
+                if (!firstGeneratedAiReply) {
+                    firstGeneratedUserText = userText;
+                    firstGeneratedAiReply = reply;
+                    firstGeneratedBubbleEl = loadingBubble;
+                }
+                // Batasi riwayat gambar base64 lama agar payload tetap ringan
+                chatHistory = chatHistory.map((turn, idx) => {
+                    if (idx < chatHistory.length - 4 && turn.role === 'user') {
+                        return {
+                            role: 'user',
+                            parts: turn.parts.filter(p => !p.inlineData)
+                        };
+                    }
+                    return turn;
+                });
+            } catch (err) {
+                loadingBubble.querySelector('p').textContent = `Maaf, AI belum berhasil menyusun respons (${err.message}). Silakan coba kirim ulang.`;
+            }
+        }
+
+        // Generate 5 Prompt Gambar & 5 Adegan Video sekaligus
+        async function handleGenerate() {
+            if (chatHistory.length === 0) {
+                showToast('Tulis ide cerita dulu di kolom Master Prompt!');
+                chatInputEl.focus();
+                return;
+            }
+
+            btnGenerateEl.disabled = true;
+            btnGenerateEl.innerHTML = '<i data-lucide="loader-2" class="h-4 w-4 animate-spin"></i><span>MEMPROSES...</span>';
+            lucide.createIcons();
+
+            imagePromptContentEl.innerHTML = '<p class="text-cyan-300">Menyusun 5 prompt gambar...</p>';
+            videoCardsContainerEl.innerHTML = '<p class="p-2 text-xs text-cyan-300">Menyusun 5 adegan video (40 detik)...</p>';
+
+            const genPrompt = `Berdasarkan seluruh obrolan/naskah di atas, buatkan paket produksi untuk rasio frame ${selectedFrame} dalam format JSON ketat:
+1. "imagePrompts": Array berisi TEPAT 5 prompt gambar (Bahasa Inggris) yang saling terhubung untuk Adegan 1 sampai Adegan 5.
+   - WAJIB mengunci konsistensi karakter, pakaian, lokasi, pencahayaan, dan GAYA VISUAL yang diminta/tersirat di cerita (misalnya jika cerita bertema 3D Pixar, SEMUA 5 prompt harus memakai gaya "3D Pixar Disney-style animated movie still, stylized expressive 3D characters, global illumination, soft subsurface scattering, --no photorealistic, live-action, real human").
+2. "videoScenes": Array berisi TEPAT 5 objek adegan (masing-masing 8 detik, total 40 detik) dengan properti:
+   - "sceneNumber" (1-5)
+   - "duration" ("8s")
+   - "title" (judul singkat adegan, Bahasa Indonesia)
+   - "prompt" (prompt video lengkap siap pakai untuk AI Video Generator: visual, gerakan kamera, ekspresi, audio/dialog, rasio ${selectedFrame}, dan gaya visual konsisten).`;
+
+            const payload = {
+                contents: [...chatHistory, { role: 'user', parts: [{ text: genPrompt }] }],
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                    responseSchema: {
+                        type: 'OBJECT',
+                        properties: {
+                            imagePrompts: {
+                                type: 'ARRAY',
+                                items: { type: 'STRING' }
+                            },
+                            videoScenes: {
+                                type: 'ARRAY',
+                                items: {
+                                    type: 'OBJECT',
+                                    properties: {
+                                        sceneNumber: { type: 'INTEGER' },
+                                        duration: { type: 'STRING' },
+                                        title: { type: 'STRING' },
+                                        prompt: { type: 'STRING' }
+                                    },
+                                    required: ['sceneNumber', 'duration', 'title', 'prompt']
+                                }
+                            }
+                        },
+                        required: ['imagePrompts', 'videoScenes']
+                    }
+                }
+            };
+
+            try {
+                const result = await callGeminiWithRetry(payload);
+                const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawJson) throw new Error('Data JSON kosong.');
+                const data = JSON.parse(rawJson);
+
+                // Render Kolom 2: 5 Prompt Gambar
+                const imgs = Array.isArray(data.imagePrompts) ? data.imagePrompts : [];
+                lastImagePromptText = imgs.map((p, i) => `GAMBAR ${i + 1}:\n${p}`).join('\n\n');
+                imagePromptContentEl.textContent = lastImagePromptText || 'Tidak ada prompt gambar.';
+
+                // Render Kolom 3: 5 Adegan Video
+                lastVideoScenes = Array.isArray(data.videoScenes) ? data.videoScenes : [];
+                renderVideoCards(lastVideoScenes);
+                showToast('5 prompt gambar & 5 adegan video siap!');
+            } catch (err) {
+                imagePromptContentEl.textContent = `Gagal membuat prompt gambar: ${err.message}`;
+                videoCardsContainerEl.innerHTML = `<p class="p-2 text-xs text-rose-300">Gagal membuat adegan video: ${err.message}</p>`;
+            } finally {
+                btnGenerateEl.disabled = false;
+                btnGenerateEl.innerHTML = '<i data-lucide="sparkles" class="h-4 w-4"></i><span>GENERATE 5 GAMBAR &amp; VIDEO</span>';
+                lucide.createIcons();
+            }
+        }
+
+        function renderVideoCards(scenes) {
+            videoCardsContainerEl.innerHTML = '';
+            scenes.forEach((sc, idx) => {
+                const card = document.createElement('div');
+                card.className = 'rounded-2xl border border-emerald-400/20 bg-slate-900/80 p-3';
+
+                const head = document.createElement('div');
+                head.className = 'mb-1.5 flex items-center justify-between gap-2';
+
+                const titleWrap = document.createElement('div');
+                titleWrap.className = 'min-w-0';
+                const badge = document.createElement('span');
+                badge.className = 'mr-1.5 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300';
+                badge.textContent = `ADEGAN ${sc.sceneNumber || idx + 1} • ${sc.duration || '8s'}`;
+                const title = document.createElement('span');
+                title.className = 'text-xs font-semibold text-white';
+                title.textContent = sc.title || '';
+                titleWrap.appendChild(badge);
+                titleWrap.appendChild(title);
+
+                const copyBtn = document.createElement('button');
+                copyBtn.type = 'button';
+                copyBtn.className = 'shrink-0 rounded-full border border-emerald-400/30 bg-emerald-950/60 px-2 py-0.5 text-[10px] font-semibold text-emerald-200 transition hover:bg-emerald-400 hover:text-slate-950';
+                copyBtn.textContent = 'Salin';
+                copyBtn.addEventListener('click', () => copyTextToClipboard(sc.prompt || ''));
+
+                head.appendChild(titleWrap);
+                head.appendChild(copyBtn);
+
+                const body = document.createElement('p');
+                body.className = 'whitespace-pre-wrap text-[11px] leading-relaxed text-slate-300';
+                body.textContent = sc.prompt || '';
+
+                card.appendChild(head);
+                card.appendChild(body);
+                videoCardsContainerEl.appendChild(card);
+            });
+        }
+
+        // Upload Gambar Referensi
+        btnUploadImageEl.addEventListener('click', () => refImageInputEl.click());
+        refImageInputEl.addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+                pendingRefImage = await compressImage(file);
+                refImagePreviewEl.src = pendingRefImage.dataUrl;
+                refImageNameEl.textContent = pendingRefImage.name;
+                refImagePreviewWrapEl.classList.remove('hidden');
+                refImagePreviewWrapEl.classList.add('flex');
+            } catch (err) {
+                showToast(err.message);
+            }
+            refImageInputEl.value = '';
+        });
+
+        function clearPendingRefImage() {
+            pendingRefImage = null;
+            refImagePreviewEl.src = '';
+            refImagePreviewWrapEl.classList.add('hidden');
+            refImagePreviewWrapEl.classList.remove('flex');
+        }
+        btnRemoveRefImageEl.addEventListener('click', clearPendingRefImage);
+
+        // Pilihan Rasio Frame 9:16 / 16:9
+        document.querySelectorAll('.frame-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedFrame = btn.dataset.frame;
+                videoFrameBadgeEl.textContent = selectedFrame;
+                document.querySelectorAll('.frame-btn').forEach(b => {
+                    b.className = 'frame-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition hover:text-white';
+                });
+                btn.className = 'frame-btn rounded-lg bg-cyan-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 transition';
+                showToast(`Rasio frame diatur ke ${selectedFrame}`);
+            });
+        });
+
+        // Tombol Cepat Episode 1–5
+        document.querySelectorAll('.episode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const ep = btn.dataset.episode;
+                if (ep === '1') {
+                    // Episode 1 hanya menampilkan kembali hasil prompt pertama kali di-generate
+                    if (firstGeneratedBubbleEl) {
+                        firstGeneratedBubbleEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        firstGeneratedBubbleEl.classList.add('ring-2', 'ring-cyan-400');
+                        setTimeout(() => {
+                            firstGeneratedBubbleEl?.classList.remove('ring-2', 'ring-cyan-400');
+                        }, 1600);
+                        showToast('Menampilkan hasil Episode 1 (prompt pertama)');
+                    } else {
+                        showToast('Belum ada Episode 1. Kirim prompt pertama dulu!');
+                        chatInputEl.focus();
+                    }
+                    return;
+                }
+                chatInputEl.value = `Buatkan skrip Episode ${ep} (40 detik / 5 adegan × 8 detik) dalam rasio frame ${selectedFrame}, lanjutkan alur cerita secara konsisten.`;
+                chatInputEl.focus();
+            });
+        });
+
+        // Kelola Antrean Topik
+        function renderTopicList() {
+            topicListEl.innerHTML = '';
+            if (currentTopicIndex >= 0 && topicQueue[currentTopicIndex]) {
+                activeTopicLabelEl.textContent = `Topik aktif: ${topicQueue[currentTopicIndex]}`;
+            } else {
+                activeTopicLabelEl.textContent = 'Klik angka topik untuk memasukkannya langsung ke kolom Master Prompt.';
+            }
+
+            topicQueue.forEach((topic, idx) => {
+                const row = document.createElement('div');
+                const isActive = idx === currentTopicIndex;
+                row.className = `flex items-center gap-2.5 rounded-2xl border px-3 py-2.5 ${isActive ? 'border-emerald-400/60 bg-emerald-950/35' : 'border-white/10 bg-slate-900/70'}`;
+
+                const numBtn = document.createElement('button');
+                numBtn.type = 'button';
+                numBtn.title = 'Klik untuk masukkan topik ini ke kolom chat';
+                numBtn.className = `flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold transition ${isActive ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-cyan-200 hover:bg-cyan-400 hover:text-slate-950'}`;
+                numBtn.textContent = String(idx + 1);
+                numBtn.addEventListener('click', () => {
+                    const formatted = topic.replace(/9:16|16:9/g, selectedFrame);
+                    currentTopicIndex = idx;
+                    chatInputEl.value = formatted;
+                    topicModalEl.classList.add('hidden');
+                    topicModalEl.classList.remove('flex');
+                    chatInputEl.focus();
+                    renderTopicList();
+                    showToast(`Topik #${idx + 1} dimasukkan ke Master Prompt!`);
+                });
+
+                const textEl = document.createElement('p');
+                textEl.className = `min-w-0 flex-1 truncate text-xs ${isActive ? 'font-semibold text-emerald-200' : 'text-slate-200'}`;
+                textEl.textContent = topic;
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.title = 'Hapus topik';
+                delBtn.className = 'rounded-lg p-1 text-slate-400 transition hover:bg-rose-500/20 hover:text-rose-300';
+                delBtn.innerHTML = '<i data-lucide="trash-2" class="h-3.5 w-3.5"></i>';
+                delBtn.addEventListener('click', () => {
+                    topicQueue.splice(idx, 1);
+                    if (currentTopicIndex === idx) currentTopicIndex = -1;
+                    else if (currentTopicIndex > idx) currentTopicIndex--;
+                    renderTopicList();
+                });
+
+                row.appendChild(numBtn);
+                row.appendChild(textEl);
+                row.appendChild(delBtn);
+                topicListEl.appendChild(row);
+            });
+            lucide.createIcons();
+        }
+
+        function applyNextTopic() {
+            if (topicQueue.length === 0) return;
+            currentTopicIndex = (currentTopicIndex + 1) % topicQueue.length;
+            const formatted = topicQueue[currentTopicIndex].replace(/9:16|16:9/g, selectedFrame);
+            chatInputEl.value = formatted;
+            renderTopicList();
+            showToast(`Topik diganti ke #${currentTopicIndex + 1}`);
+        }
+
+        // Auto 1 Jam Timer
+        function updateTimerDisplay() {
+            const m = String(Math.floor(autoSecondsLeft / 60)).padStart(2, '0');
+            const s = String(autoSecondsLeft % 60).padStart(2, '0');
+            autoTimerDisplayEl.textContent = `${m}:${s}`;
+        }
+
+        toggleAutoTopicEl.addEventListener('change', () => {
+            if (toggleAutoTopicEl.checked) {
+                autoSecondsLeft = 3600;
+                updateTimerDisplay();
+                autoIntervalId = setInterval(() => {
+                    autoSecondsLeft--;
+                    if (autoSecondsLeft <= 0) {
+                        applyNextTopic();
+                        autoSecondsLeft = 3600;
+                    }
+                    updateTimerDisplay();
+                }, 1000);
+                showToast('Auto-Ganti Topik 1 jam aktif');
+            } else {
+                clearInterval(autoIntervalId);
+                autoSecondsLeft = 3600;
+                updateTimerDisplay();
+                showToast('Auto-Ganti Topik dimatikan');
+            }
+        });
+
+        btnNextTopicEl.addEventListener('click', applyNextTopic);
+        btnManageTopicsEl.addEventListener('click', () => {
+            renderTopicList();
+            topicModalEl.classList.remove('hidden');
+            topicModalEl.classList.add('flex');
+        });
+        btnCloseModalEl.addEventListener('click', () => {
+            topicModalEl.classList.add('hidden');
+            topicModalEl.classList.remove('flex');
+        });
+        btnReloadConspiracyEl.addEventListener('click', () => {
+            const shuffled = [...conspiracyTopicPool].sort(() => Math.random() - 0.5);
+            const selected = shuffled.slice(0, 5).map(t => t.replace(/9:16|16:9/g, selectedFrame));
+            topicQueue.length = 0;
+            topicQueue.push(...selected);
+            currentTopicIndex = -1;
+            renderTopicList();
+            showToast('5 topik konspirasi acak dimuat!');
+        });
+        topicModalEl.addEventListener('click', (e) => {
+            if (e.target === topicModalEl) {
+                topicModalEl.classList.add('hidden');
+                topicModalEl.classList.remove('flex');
+            }
+        });
+        addTopicFormEl.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = newTopicInputEl.value.trim();
+            if (!val) return;
+            topicQueue.push(val);
+            newTopicInputEl.value = '';
+            renderTopicList();
+            showToast('Topik ditambahkan ke antrean!');
+        });
+
+        // Tombol Aksi Lainnya
+        chatFormEl.addEventListener('submit', handleSendMessage);
+        btnGenerateEl.addEventListener('click', handleGenerate);
+        btnCopyImageEl.addEventListener('click', () => {
+            if (!lastImagePromptText) return showToast('Belum ada prompt gambar.');
+            copyTextToClipboard(lastImagePromptText);
+        });
+        btnCopyAllVideosEl.addEventListener('click', () => {
+            if (!lastVideoScenes.length) return showToast('Belum ada adegan video.');
+            const all = lastVideoScenes.map((s, i) => `ADEGAN ${s.sceneNumber || i + 1} (${s.duration || '8s'}) - ${s.title || ''}\n${s.prompt || ''}`).join('\n\n---\n\n');
+            copyTextToClipboard(all);
+        });
+        btnResetChatEl.addEventListener('click', () => {
+            chatHistory = [];
+            firstGeneratedUserText = '';
+            firstGeneratedAiReply = '';
+            firstGeneratedBubbleEl = null;
+            chatMessagesEl.innerHTML = `<div class="max-w-[92%] rounded-2xl border border-cyan-400/20 bg-slate-900/80 px-3.5 py-2.5 text-slate-200"><p class="leading-relaxed">Obrolan telah direset. Silakan tulis ide cerita baru di kolom <strong>Master Prompt</strong>!</p></div>`;
+            showToast('Obrolan direset.');
+        });
+        btnShareLinkEl.addEventListener('click', () => {
+            copyTextToClipboard(`digi.ai — ${window.location.href}`);
+        });
+
+        // Render awal daftar topik
+        renderTopicList();
+    </script>
+</body>
+</html>
