@@ -140,6 +140,12 @@
                     <i data-lucide="link" class="h-3.5 w-3.5"></i>
                     <span>digi.ai</span>
                 </button>
+
+                <!-- Tombol Atur API Key (untuk GitHub Pages / di luar Canvas) -->
+                <button id="btn-api-key" type="button" title="Atur Gemini API Key" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-400/40 bg-amber-950/50 px-3 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-400 hover:text-slate-950">
+                    <i data-lucide="key-round" class="h-3.5 w-3.5"></i>
+                    <span>API Key</span>
+                </button>
             </div>
         </header>
 
@@ -300,6 +306,34 @@
         </div>
     </div>
 
+    <!-- Modal Pengaturan Gemini API Key -->
+    <div id="api-key-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+        <div class="w-full max-w-md overflow-hidden rounded-3xl border border-amber-400/35 bg-[#0d1930] shadow-2xl">
+            <div class="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="key-round" class="h-4 w-4 text-amber-300"></i>
+                    <h3 class="text-sm font-bold text-white">Pengaturan Gemini API Key</h3>
+                </div>
+                <button id="btn-close-api-modal" type="button" class="rounded-full p-1 text-slate-400 transition hover:bg-white/10 hover:text-white">
+                    <i data-lucide="x" class="h-4 w-4"></i>
+                </button>
+            </div>
+            <div class="space-y-3 p-5">
+                <p class="text-xs leading-relaxed text-slate-300">
+                    Saat dijalankan di <strong>GitHub Pages</strong>, tempelkan API Key Anda di sini. Key hanya disimpan di browser HP Anda (<code>localStorage</code>) dan <strong>tidak pernah</strong> ikut ter-upload ke GitHub.
+                </p>
+                <input id="api-key-input" type="password" placeholder="Tempel API Key (contoh: AIzaSy...)" class="w-full rounded-xl border border-amber-400/30 bg-slate-950/85 px-3.5 py-2.5 text-xs text-white placeholder-slate-400 focus:border-amber-400 focus:outline-none">
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-medium text-cyan-300 underline hover:text-cyan-200">Ambil API Key gratis →</a>
+                    <div class="flex items-center gap-2">
+                        <button id="btn-clear-api-key" type="button" class="rounded-full border border-rose-400/35 bg-rose-950/50 px-3 py-1.5 text-xs font-medium text-rose-200 transition hover:bg-rose-500 hover:text-white">Hapus</button>
+                        <button id="btn-save-api-key" type="button" class="rounded-full bg-amber-400 px-4 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-amber-300">Simpan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-full border border-cyan-400/40 bg-slate-950/95 px-4 py-2 text-xs font-semibold text-cyan-200 opacity-0 shadow-2xl transition-all duration-300"></div>
 
@@ -340,8 +374,17 @@
         const topicListEl = document.getElementById('topic-list');
         const toastEl = document.getElementById('toast');
 
+        // Modal API Key
+        const btnApiKeyEl = document.getElementById('btn-api-key');
+        const apiKeyModalEl = document.getElementById('api-key-modal');
+        const btnCloseApiModalEl = document.getElementById('btn-close-api-modal');
+        const apiKeyInputEl = document.getElementById('api-key-input');
+        const btnSaveApiKeyEl = document.getElementById('btn-save-api-key');
+        const btnClearApiKeyEl = document.getElementById('btn-clear-api-key');
+
         // State Aplikasi
-        const apiKey = ""; // Disediakan otomatis oleh environment Canvas saat kosong
+        const defaultApiKey = ""; // Disediakan otomatis oleh environment Canvas saat kosong
+        let apiKey = localStorage.getItem('digi_ai_gemini_key') || defaultApiKey;
         let selectedFrame = '9:16';
         let pendingRefImage = null; // { base64, mimeType, dataUrl, name }
         let chatHistory = [];
@@ -484,7 +527,8 @@
 
         // Panggilan Gemini API dengan Exponential Backoff Retry
         async function callGeminiWithRetry(payload, maxRetries = 2) {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const activeKey = apiKey || localStorage.getItem('digi_ai_gemini_key') || '';
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${activeKey}`;
             let lastErr = null;
             for (let attempt = 0; attempt <= maxRetries; attempt++) {
                 try {
@@ -495,6 +539,9 @@
                     });
                     if (!resp.ok) {
                         const errBody = await resp.text();
+                        if (resp.status === 403 || resp.status === 401) {
+                            throw new Error('API Key belum diisi atau tidak valid. Klik tombol "API Key" di bagian atas.');
+                        }
                         if ((resp.status === 429 || resp.status >= 500) && attempt < maxRetries) {
                             await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
                             continue;
@@ -504,6 +551,7 @@
                     return await resp.json();
                 } catch (err) {
                     lastErr = err;
+                    if (err.message && err.message.includes('API Key belum diisi')) break;
                     if (attempt < maxRetries) {
                         await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
                     }
@@ -900,6 +948,38 @@ Jika pengguna menyebutkan gaya visual tertentu seperti "3D Pixar" / "Disney" / "
         });
         btnShareLinkEl.addEventListener('click', () => {
             copyTextToClipboard(`digi.ai — ${window.location.href}`);
+        });
+
+        // Kontrol Modal API Key
+        btnApiKeyEl.addEventListener('click', () => {
+            apiKeyInputEl.value = localStorage.getItem('digi_ai_gemini_key') || '';
+            apiKeyModalEl.classList.remove('hidden');
+            apiKeyModalEl.classList.add('flex');
+        });
+        btnCloseApiModalEl.addEventListener('click', () => {
+            apiKeyModalEl.classList.add('hidden');
+            apiKeyModalEl.classList.remove('flex');
+        });
+        apiKeyModalEl.addEventListener('click', (e) => {
+            if (e.target === apiKeyModalEl) {
+                apiKeyModalEl.classList.add('hidden');
+                apiKeyModalEl.classList.remove('flex');
+            }
+        });
+        btnSaveApiKeyEl.addEventListener('click', () => {
+            const val = apiKeyInputEl.value.trim();
+            if (!val) return showToast('Tempel API Key terlebih dahulu.');
+            localStorage.setItem('digi_ai_gemini_key', val);
+            apiKey = val;
+            apiKeyModalEl.classList.add('hidden');
+            apiKeyModalEl.classList.remove('flex');
+            showToast('API Key tersimpan di browser Anda!');
+        });
+        btnClearApiKeyEl.addEventListener('click', () => {
+            localStorage.removeItem('digi_ai_gemini_key');
+            apiKey = defaultApiKey;
+            apiKeyInputEl.value = '';
+            showToast('API Key dihapus dari browser.');
         });
 
         // Render awal daftar topik
