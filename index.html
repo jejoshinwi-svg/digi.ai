@@ -637,12 +637,13 @@ Jika pengguna menyebutkan gaya visual tertentu seperti "3D Pixar" / "Disney" / "
 
             const genPrompt = `Berdasarkan seluruh obrolan/naskah di atas, buatkan paket produksi untuk rasio frame ${selectedFrame} dalam format JSON ketat:
 1. "imagePrompts": Array berisi TEPAT 5 prompt gambar (Bahasa Inggris) yang saling terhubung untuk Adegan 1 sampai Adegan 5.
+   - Setiap elemen WAJIB diawali dengan keterangan judul urutan di awal kalimat persis seperti ini: "[GAMBAR 1]", "[GAMBAR 2]", "[GAMBAR 3]", "[GAMBAR 4]", dan "[GAMBAR 5]" agar Google Flow menamai dan mengurutkan setiap hasil gambar sebagai Gambar 1, Gambar 2, dan seterusnya.
    - WAJIB mengunci konsistensi karakter, pakaian, lokasi, pencahayaan, dan GAYA VISUAL yang diminta/tersirat di cerita (misalnya jika cerita bertema 3D Pixar, SEMUA 5 prompt harus memakai gaya "3D Pixar Disney-style animated movie still, stylized expressive 3D characters, global illumination, soft subsurface scattering, --no photorealistic, live-action, real human").
 2. "videoScenes": Array berisi TEPAT 5 objek adegan (masing-masing 8 detik, total 40 detik) dengan properti:
    - "sceneNumber" (1-5)
    - "duration" ("8s")
    - "title" (judul singkat adegan, Bahasa Indonesia)
-   - "prompt" (prompt video lengkap siap pakai untuk AI Video Generator: visual, gerakan kamera, ekspresi, audio/dialog, rasio ${selectedFrame}, dan gaya visual konsisten).`;
+   - "prompt" (prompt video lengkap siap pakai untuk AI Video Generator: WAJIB diawali dengan keterangan judul urutan di awal kalimat persis seperti ini: "[VIDEO 1]", "[VIDEO 2]", "[VIDEO 3]", "[VIDEO 4]", dan "[VIDEO 5]" agar hasil video otomatis dinamai sesuai urutannya, dilanjutkan dengan visual, gerakan kamera, ekspresi, audio/dialog, rasio ${selectedFrame}, dan gaya visual konsisten).`;
 
             const payload = {
                 contents: [...chatHistory, { role: 'user', parts: [{ text: genPrompt }] }],
@@ -682,11 +683,22 @@ Jika pengguna menyebutkan gaya visual tertentu seperti "3D Pixar" / "Disney" / "
 
                 // Render Kolom 2: 5 Prompt Gambar
                 const imgs = Array.isArray(data.imagePrompts) ? data.imagePrompts : [];
-                lastImagePromptText = imgs.map((p, i) => `GAMBAR ${i + 1}:\n${p}`).join('\n\n');
+                lastImagePromptText = imgs.map((p, i) => {
+                    const cleanPrompt = String(p).replace(/^\[?GAMBAR\s*\d+\]?[:\s-]*/i, '').trim();
+                    return `GAMBAR ${i + 1}: [Title: Gambar ${i + 1}]\nGambar ${i + 1} — ${cleanPrompt}`;
+                }).join('\n\n');
                 imagePromptContentEl.textContent = lastImagePromptText || 'Tidak ada prompt gambar.';
 
                 // Render Kolom 3: 5 Adegan Video
-                lastVideoScenes = Array.isArray(data.videoScenes) ? data.videoScenes : [];
+                lastVideoScenes = Array.isArray(data.videoScenes) ? data.videoScenes.map((sc, i) => {
+                    const num = sc.sceneNumber || i + 1;
+                    const cleanPrompt = String(sc.prompt || '').replace(/^\[?(?:VIDEO|ADEGAN)\s*\d+\]?[:\s-]*/i, '').trim();
+                    return {
+                        ...sc,
+                        sceneNumber: num,
+                        prompt: `VIDEO ${num}: [Title: Video ${num}]\nVideo ${num} — ${cleanPrompt}`
+                    };
+                }) : [];
                 renderVideoCards(lastVideoScenes);
                 showToast('5 prompt gambar & 5 adegan video siap!');
             } catch (err) {
