@@ -248,7 +248,22 @@
                 <div class="flex h-[520px] flex-col overflow-hidden rounded-3xl glass-panel lg:h-[calc(100vh-145px)]">
                     <div class="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
                         <span class="text-[11px] font-semibold tracking-wider text-slate-300">SKENARIO VIDEO (40 DETIK)</span>
-                        <span id="video-frame-badge" class="rounded-full border border-emerald-400/30 bg-emerald-950/60 px-2 py-0.5 text-[10px] font-bold text-emerald-300">9:16</span>
+                        <div class="flex items-center gap-2">
+                            <button id="btn-sync-images" type="button" title="Analisa 5 gambar lalu sinkronkan dengan prompt video" class="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-950/60 px-2.5 py-0.5 text-[10px] font-bold text-amber-200 transition hover:bg-amber-400 hover:text-slate-950 active:scale-95">
+                                <i data-lucide="wand-2" class="h-3 w-3"></i>
+                                <span>Sesuaikan</span>
+                            </button>
+                            <span id="video-frame-badge" class="rounded-full border border-emerald-400/30 bg-emerald-950/60 px-2 py-0.5 text-[10px] font-bold text-emerald-300">9:16</span>
+                        </div>
+                    </div>
+                    <!-- 5 Slot Gambar Referensi untuk Sinkronisasi Prompt Video -->
+                    <div class="border-b border-white/10 bg-slate-950/40 px-3 py-2.5">
+                        <div class="mb-1.5 flex items-center justify-between">
+                            <span class="text-[10px] font-semibold tracking-wider text-slate-300">UPLOAD 5 GAMBAR (OPSIONAL UNTUK SINKRONISASI)</span>
+                            <button id="btn-clear-video-refs" type="button" class="text-[10px] text-rose-300 hover:text-rose-200">Hapus Semua</button>
+                        </div>
+                        <div id="video-ref-slots" class="grid grid-cols-5 gap-1.5"></div>
+                        <input id="video-ref-file-input" type="file" accept="image/*" class="hidden">
                     </div>
                     <div id="video-cards-container" class="flex-1 space-y-2.5 overflow-y-auto p-3.5">
                         <p class="p-1 text-xs text-slate-400">Belum ada adegan video. Klik <strong>GENERATE</strong> setelah Anda berdiskusi di kolom Master Prompt.</p>
@@ -399,7 +414,63 @@
         const btnResetChatEl = document.getElementById('btn-reset-chat');
         const btnShareLinkEl = document.getElementById('btn-share-link');
         const videoFrameBadgeEl = document.getElementById('video-frame-badge');
+        const btnSyncImagesEl = document.getElementById('btn-sync-images');
+        const btnClearVideoRefsEl = document.getElementById('btn-clear-video-refs');
+        const videoRefSlotsEl = document.getElementById('video-ref-slots');
+        const videoRefFileInputEl = document.getElementById('video-ref-file-input');
 
+        // 5 Slot Gambar Referensi di Kolom Video
+        const videoRefImages = [null, null, null, null, null]; // { base64, mimeType, dataUrl, name }
+        let activeVideoRefSlot = -1;
+
+        // State utama aplikasi (API Key & rasio frame aktif)
+        const defaultApiKey = "";
+        let apiKey = localStorage.getItem('digi_ai_gemini_key') || defaultApiKey;
+        let selectedFrame = '9:16';
+        let pendingRefImage = null; // { base64, mimeType, dataUrl, name }
+        let chatHistory = [];
+        let lastVideoScenes = [];
+        let lastImagePromptText = '';
+        let firstGeneratedUserText = '';
+        let firstGeneratedAiReply = '';
+        let firstGeneratedBubbleEl = null;
+        let autoIntervalId = null;
+        let autoSecondsLeft = 3600;
+        let toastTimer = null;
+
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.remove('opacity-0', 'translate-y-4');
+            toastEl.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.remove('opacity-100', 'translate-y-0');
+                toastEl.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        }
+
+        // Kumpulan topik acak & antrean rotasi otomatis
+        const topicPool = [
+            "Fiksi Sci-Fi: Kurir paket di Jakarta tahun 2089 yang menemukan kucing robot bisa bicara di tengah hujan neon (Cinematic Cyberpunk, 9:16)",
+            "Edukasi 3D: Apa jadinya kalau gravitasi bumi tiba-tiba hilang selama 5 detik di jam pulang kantor? (Pixar 3D style, 9:16)",
+            "Komedi Lokal: Dua sahabat mencoba bikin konten masak estetik di kosan, tapi malah bikin alarm kebakaran bunyi (Slice of life, 9:16)",
+            "Misteri pendek: Suara ketukan di pintu kamar hotel lantai 13 (Dark cinematic, 9:16)",
+            "Kuliner estetik: Proses pembuatan ramen kuah pedas malam hari (Hyper-realistic macro, 9:16)",
+            "Konspirasi Antartika: Tembok es raksasa dan laporan rahasia ekspedisi yang ditutup-tutupi (Dark cinematic, 9:16)",
+            "Teori Simulasi: Bukti-bukti 'glitch in the matrix' yang sering terjadi di sekitar kita tanpa disadari (Sci-fi mystery, 9:16)",
+            "Konspirasi Piramida Mesir: Teknologi kuno yang diduga melampaui peradaban modern (Epic mystery cinematic, 9:16)",
+            "Misteri Segitiga Bermuda: Hilangnya pesawat & kapal di zona anomali magnetik laut dalam (Suspense cinematic, 9:16)",
+            "Konspirasi Sinyal Luar Angkasa: Pesan radio misterius dari luar tata surya yang dirahasiakan (Thriller sci-fi, 9:16)",
+            "Teori Time Traveler: Foto-foto lawas abad ke-20 yang diduga menampilkan benda masa depan (Vintage mystery, 9:16)",
+            "Konspirasi Kota Bawah Tanah: Jaringan terowongan rahasia kuno di bawah kota-kota besar dunia (Dark investigative, 9:16)",
+            "Misteri Proyek Cuaca: Apakah awan dan badai besar benar-benar murni fenomena alam? (Dramatic moody cinematic, 9:16)",
+            "Konspirasi Perpustakaan Rahasia: Arsip sejarah dunia yang diduga hilang dari buku pelajaran (Noir cinematic, 9:16)",
+            "Misteri Sisi Gelap Bulan: Anomali struktur bayangan yang terekam kamera misi antariksa (Space mystery, 9:16)"
+        ];
+        const topicQueue = [];
+        let currentTopicIndex = -1;
+
+        // Kontrol Auto Topik & Modal Antrean Topik
         const toggleAutoTopicEl = document.getElementById('toggle-auto-topic');
         const autoTimerDisplayEl = document.getElementById('auto-timer-display');
         const btnNextTopicEl = document.getElementById('btn-next-topic');
@@ -436,55 +507,24 @@
         const editorClipsListEl = document.getElementById('editor-clips-list');
 
         // State Editor Video
-        let editorClips = []; // { id, type: 'image'|'video', name, url, duration, subtitle, el }
+        let editorClips = []; // { id, type: 'image'|'video', name, url, duration, subtitle, el, audioSource }
         let editorIsPlaying = false;
         let editorIsExporting = false;
         let editorRafId = null;
+        let editorAudioCtx = null;
+        let editorAudioDest = null;
 
-        const defaultApiKey = "";
-        let apiKey = localStorage.getItem('digi_ai_gemini_key') || defaultApiKey;
-        let selectedFrame = '9:16';
-        let pendingRefImage = null;
-        let chatHistory = [];
-        let lastVideoScenes = [];
-        let lastImagePromptText = '';
-        let firstGeneratedUserText = '';
-        let firstGeneratedAiReply = '';
-        let firstGeneratedBubbleEl = null;
-        let currentTopicIndex = -1;
-        let autoIntervalId = null;
-        let autoSecondsLeft = 3600;
-        let toastTimer = null;
-
-        const topicPool = [
-            "Fiksi Sci-Fi: Kurir paket di Jakarta tahun 2089 yang menemukan kucing robot bisa bicara di tengah hujan neon (Cinematic Cyberpunk, 9:16)",
-            "Edukasi 3D: Apa jadinya kalau gravitasi bumi tiba-tiba hilang selama 5 detik di jam pulang kantor? (Pixar 3D style, 9:16)",
-            "Komedi Lokal: Dua sahabat mencoba bikin konten masak estetik di kosan, tapi malah bikin alarm kebakaran bunyi (Slice of life, 9:16)",
-            "Misteri pendek: Suara ketukan di pintu kamar hotel lantai 13 (Dark cinematic, 9:16)",
-            "Kuliner estetik: Proses pembuatan ramen kuah pedas malam hari (Hyper-realistic macro, 9:16)",
-            "Konspirasi Antartika: Tembok es raksasa dan laporan rahasia ekspedisi yang ditutup-tutupi (Dark cinematic, 9:16)",
-            "Teori Simulasi: Bukti-bukti 'glitch in the matrix' yang sering terjadi di sekitar kita tanpa disadari (Sci-fi mystery, 9:16)",
-            "Konspirasi Piramida Mesir: Teknologi kuno yang diduga melampaui peradaban modern (Epic mystery cinematic, 9:16)",
-            "Misteri Segitiga Bermuda: Hilangnya pesawat & kapal di zona anomali magnetik laut dalam (Suspense cinematic, 9:16)",
-            "Konspirasi Sinyal Luar Angkasa: Pesan radio misterius dari luar tata surya yang dirahasiakan (Thriller sci-fi, 9:16)",
-            "Teori Time Traveler: Foto-foto lawas abad ke-20 yang diduga menampilkan benda masa depan (Vintage mystery, 9:16)",
-            "Konspirasi Kota Bawah Tanah: Jaringan terowongan rahasia kuno di bawah kota-kota besar dunia (Dark investigative, 9:16)",
-            "Misteri Proyek Cuaca: Apakah awan dan badai besar benar-benar murni fenomena alam? (Dramatic moody cinematic, 9:16)",
-            "Sejarah Singkat: Perjalanan satu cangkir kopi dari dataran tinggi ke meja kerja pagi (Warm editorial, 9:16)",
-            "Filsafat Visual: Waktu sebagai kereta malam yang tidak pernah berhenti di stasiun yang sama (Surreal poetic, 9:16)"
-        ];
-
-        const topicQueue = topicPool.slice(0, 5).map(t => t.slice(0));
-
-        function showToast(msg) {
-            toastEl.textContent = msg;
-            toastEl.classList.remove('opacity-0', 'translate-y-4');
-            toastEl.classList.add('opacity-100', 'translate-y-0');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toastEl.classList.remove('opacity-100', 'translate-y-0');
-                toastEl.classList.add('opacity-0', 'translate-y-4');
-            }, 2600);
+        function ensureEditorAudioPipeline() {
+            if (!editorAudioCtx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return null;
+                editorAudioCtx = new AudioCtx();
+                editorAudioDest = editorAudioCtx.createMediaStreamDestination();
+            }
+            if (editorAudioCtx.state === 'suspended') {
+                editorAudioCtx.resume().catch(() => {});
+            }
+            return { ctx: editorAudioCtx, dest: editorAudioDest };
         }
 
         function copyTextToClipboard(text) {
@@ -631,7 +671,10 @@
 
             const systemPrompt = `Anda adalah Digi AI, asisten penulis naskah kreatif profesional untuk konten video pendek (40 detik = 5 adegan x 8 detik) dengan rasio frame aktif ${selectedFrame}.
 Jawab dalam Bahasa Indonesia yang jelas, terstruktur, dan langsung bisa diproduksi.
-Jika pengguna meminta naskah/skrip/cerita, tulis langsung 5 adegan berurutan (Adegan 1 s.d. Adegan 5, masing-masing 8 detik) lengkap dengan deskripsi visual, aksi, dan dialog/narasi.`;
+Jika pengguna meminta naskah/skrip/cerita, tulis langsung 5 adegan berurutan (Adegan 1 s.d. Adegan 5, masing-masing 8 detik) lengkap dengan:
+- Character Lock (jumlah karakter, gender, usia, rambut, pakaian) yang IDENTIK di semua adegan.
+- Lokasi/ruangan yang konsisten.
+- Audio 100% Bahasa Indonesia: jika karakter tidak berbicara, WAJIB diisi monolog Voice-Over Narator dengan nada/timbre suara yang KONSISTEN dari Adegan 1 sampai 5.`;
 
             try {
                 const payload = {
@@ -676,14 +719,19 @@ Jika pengguna meminta naskah/skrip/cerita, tulis langsung 5 adegan berurutan (Ad
 
             const genPrompt = `Berdasarkan seluruh obrolan/naskah di atas, buatkan paket produksi untuk rasio frame ${selectedFrame} dalam format JSON ketat:
 1. "imagePrompts": Array berisi TEPAT 5 prompt gambar (DALAM BAHASA INDONESIA) yang saling terhubung untuk Adegan 1 sampai Adegan 5.
-   - Setiap elemen WAJIB diawali dengan keterangan judul urutan di awal kalimat persis seperti ini: "[GAMBAR 1]", "[GAMBAR 2]", "[GAMBAR 3]", "[GAMBAR 4]", dan "[GAMBAR 5]" agar Google Flow menamai dan mengurutkan setiap hasil gambar sebagai Gambar 1, Gambar 2, dan seterusnya.
-   - WAJIB mengunci konsistensi karakter, pakaian, lokasi, pencahayaan, dan GAYA VISUAL yang diminta/tersirat di cerita dalam Bahasa Indonesia (misalnya jika cerita bertema 3D Pixar, SEMUA 5 prompt harus memakai gaya "gaya film animasi 3D ala Pixar/Disney, karakter 3D ekspresif, pencahayaan global realistis, tanpa foto nyata/live-action").
+   - Setiap elemen WAJIB diawali dengan keterangan judul urutan di awal kalimat persis seperti ini: "[GAMBAR 1]", "[GAMBAR 2]", "[GAMBAR 3]", "[GAMBAR 4]", dan "[GAMBAR 5]".
+   - WAJIB menyertakan CHARACTER LOCK (jumlah, gender, usia, wajah, rambut, warna & jenis pakaian) dan LOCATION LOCK (warna dinding, properti, pencahayaan) yang IDENTIK di seluruh 5 prompt.
+   - WAJIB mengunci Style Anchor (palet warna, pencahayaan volumetrik, tekstur, gaya visual) yang IDENTIK di seluruh 5 prompt.
+   - WAJIB akhiri setiap prompt dengan larangan tegas: "satu frame penuh utuh, tanpa split-screen, tanpa kolase, tanpa teks, tanpa huruf, tanpa angka, tanpa subtitle, tanpa UI/HUD bertulisan, tanpa watermark, tanpa logo".
 2. "videoScenes": Array berisi TEPAT 5 objek adegan (masing-masing 8 detik, total 40 detik) dengan properti:
    - "sceneNumber" (1-5)
    - "duration" ("8s")
    - "title" (judul singkat adegan, Bahasa Indonesia)
-   - "prompt" (prompt video lengkap siap pakai dalam Bahasa Indonesia untuk AI Video Generator: WAJIB diawali dengan keterangan judul urutan di awal kalimat persis seperti ini: "[VIDEO 1]", "[VIDEO 2]", "[VIDEO 3]", "[VIDEO 4]", dan "[VIDEO 5]" agar hasil video otomatis dinamai sesuai urutannya, dilanjutkan dengan visual, gerakan kamera, ekspresi, audio/dialog, rasio ${selectedFrame}, dan gaya visual konsisten).`;
-
+   - "prompt" (prompt video lengkap dalam Bahasa Indonesia: WAJIB diawali "[VIDEO 1]" s.d. "[VIDEO 5]".
+     * Wajib ulangi CHARACTER LOCK, LOCATION LOCK, dan Style Anchor secara IDENTIK dengan adegan lainnya.
+     * Fokus pada visual, gerakan kamera yang menyambung halus antar adegan, ekspresi, dan efek suara latar/SFX.
+     * AUDIO & NARASI 100% BAHASA INDONESIA (DILARANG bahasa Inggris): Jika karakter berbicara, gunakan dialog Bahasa Indonesia. Jika karakter TIDAK berbicara, WAJIB diisi monolog Voice-Over Narator Bahasa Indonesia dengan spesifikasi suara yang IDENTIK di semua adegan (contoh: "Voice-Over Narator: suara pria dewasa hangat, bariton tenang, tempo sedang, intonasi bercerita konsisten"). JANGAN tampilkan teks dialog/subtitle di layar.
+     * WAJIB akhiri dengan: "satu frame penuh utuh, tanpa split-screen, tanpa kolase, tanpa teks, tanpa huruf, tanpa angka, tanpa subtitle, tanpa UI/HUD bertulisan, tanpa watermark, tanpa logo").`;
             const payload = {
                 contents: [...chatHistory, { role: 'user', parts: [{ text: genPrompt }] }],
                 generationConfig: {
@@ -773,6 +821,146 @@ Jika pengguna meminta naskah/skrip/cerita, tulis langsung 5 adegan berurutan (Ad
                 videoCardsContainerEl.appendChild(card);
             });
         }
+
+        // Render 5 Slot Gambar Referensi di Kolom Video
+        function renderVideoRefSlots() {
+            videoRefSlotsEl.innerHTML = '';
+            for (let i = 0; i < 5; i++) {
+                const imgData = videoRefImages[i];
+                const slot = document.createElement('button');
+                slot.type = 'button';
+                slot.title = imgData ? `Gambar ${i + 1}: ${imgData.name} (klik untuk ganti)` : `Upload Gambar ${i + 1}`;
+                slot.className = `relative flex aspect-square items-center justify-center overflow-hidden rounded-xl border transition ${imgData ? 'border-emerald-400/70 bg-slate-900' : 'border-dashed border-white/20 bg-slate-900/60 hover:border-cyan-400/60'}`;
+
+                if (imgData) {
+                    const img = document.createElement('img');
+                    img.src = imgData.dataUrl;
+                    img.alt = `Slot ${i + 1}`;
+                    img.className = 'h-full w-full object-cover';
+                    slot.appendChild(img);
+
+                    const badge = document.createElement('span');
+                    badge.className = 'absolute bottom-0.5 left-0.5 rounded bg-slate-950/85 px-1 text-[9px] font-bold text-emerald-300';
+                    badge.textContent = String(i + 1);
+                    slot.appendChild(badge);
+                } else {
+                    slot.innerHTML = `<div class="flex flex-col items-center gap-0.5 text-slate-400"><span class="text-[10px] font-bold">${i + 1}</span><i data-lucide="image-plus" class="h-3.5 w-3.5"></i></div>`;
+                }
+
+                slot.addEventListener('click', () => {
+                    activeVideoRefSlot = i;
+                    videoRefFileInputEl.click();
+                });
+                videoRefSlotsEl.appendChild(slot);
+            }
+            lucide.createIcons();
+        }
+
+        videoRefFileInputEl.addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file || activeVideoRefSlot < 0) return;
+            try {
+                videoRefImages[activeVideoRefSlot] = await compressImage(file);
+                renderVideoRefSlots();
+                showToast(`Gambar ${activeVideoRefSlot + 1} dimasukkan ke slot.`);
+            } catch (err) {
+                showToast(err.message);
+            }
+            videoRefFileInputEl.value = '';
+        });
+
+        btnClearVideoRefsEl.addEventListener('click', () => {
+            for (let i = 0; i < 5; i++) videoRefImages[i] = null;
+            renderVideoRefSlots();
+            showToast('Semua slot gambar video dikosongkan.');
+        });
+
+        // Tombol "Sesuaikan": Analisa 5 gambar lalu sinkronkan dengan prompt video awal
+        async function handleSyncVideoWithImages() {
+            const uploadedIndices = videoRefImages.map((img, i) => img ? i : -1).filter(i => i >= 0);
+            if (uploadedIndices.length === 0) {
+                showToast('Upload minimal 1 gambar di slot 1–5 terlebih dahulu!');
+                return;
+            }
+            if (!lastVideoScenes.length) {
+                showToast('Generate prompt awal dulu sebelum klik Sesuaikan.');
+                return;
+            }
+
+            btnSyncImagesEl.disabled = true;
+            btnSyncImagesEl.innerHTML = '<i data-lucide="loader-2" class="h-3 w-3 animate-spin"></i><span>Analisa...</span>';
+            lucide.createIcons();
+
+            const parts = [{
+                text: `Anda adalah sutradara AI. Analisa gambar referensi yang terlampir sesuai nomor urut slotnya (Adegan 1 s.d. Adegan 5), lalu SINKRONKAN prompt video berikut agar gerakan kamera, detail subjek, pakaian, latar, dan pencahayaan 100% sesuai dengan gambar asli yang diupload pengguna namun tetap mengikuti jalan cerita.
+
+Aturan wajib untuk setiap "prompt" di hasil JSON:
+1. Diawali "[VIDEO 1]" s.d. "[VIDEO 5]" sesuai urutan adegan.
+2. Ulangi CHARACTER LOCK (detail wajah, rambut, pakaian dari gambar asli) dan LOCATION LOCK secara konsisten di semua adegan.
+3. Fokus pada visual, pergerakan kamera yang menyambung halus antar adegan, aksi, dan SFX/ambience.
+4. AUDIO & NARASI 100% BAHASA INDONESIA (DILARANG bahasa Inggris): Jika karakter tidak berbicara, WAJIB diisi monolog Voice-Over Narator Bahasa Indonesia dengan nada, timbre, dan tempo yang IDENTIK di semua adegan. JANGAN tulis teks dialog/judul ke layar.
+5. Kunci Style Anchor (palet warna & pencahayaan) yang konsisten dengan gambar asli.
+6. WAJIB diakhiri: "satu frame penuh utuh, tanpa split-screen, tanpa kolase, tanpa teks, tanpa huruf, tanpa angka, tanpa subtitle, tanpa UI/HUD bertulisan, tanpa watermark, tanpa logo".
+
+Prompt video awal yang harus disinkronkan:
+${JSON.stringify(lastVideoScenes, null, 2)}
+
+Gambar terlampir untuk slot nomor: ${uploadedIndices.map(i => i + 1).join(', ')}.`
+            }];
+
+            uploadedIndices.forEach((slotIdx) => {
+                const img = videoRefImages[slotIdx];
+                parts.push({ text: `Ini adalah gambar asli untuk ADEGAN / VIDEO ${slotIdx + 1}:` });
+                parts.push({ inlineData: { mimeType: img.mimeType, data: img.base64 } });
+            });
+
+            const payload = {
+                contents: [{ role: 'user', parts }],
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                    responseSchema: {
+                        type: 'OBJECT',
+                        properties: {
+                            videoScenes: {
+                                type: 'ARRAY',
+                                items: {
+                                    type: 'OBJECT',
+                                    properties: {
+                                        sceneNumber: { type: 'INTEGER' },
+                                        duration: { type: 'STRING' },
+                                        title: { type: 'STRING' },
+                                        prompt: { type: 'STRING' }
+                                    },
+                                    required: ['sceneNumber', 'duration', 'title', 'prompt']
+                                }
+                            }
+                        },
+                        required: ['videoScenes']
+                    }
+                }
+            };
+
+            try {
+                const result = await callGeminiWithRetry(payload);
+                const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawJson) throw new Error('Data JSON kosong.');
+                const data = JSON.parse(rawJson);
+                if (Array.isArray(data.videoScenes) && data.videoScenes.length > 0) {
+                    lastVideoScenes = data.videoScenes;
+                    renderVideoCards(lastVideoScenes);
+                    showToast('Prompt video berhasil disinkronkan dengan gambar!');
+                } else {
+                    throw new Error('Hasil sinkronisasi kosong.');
+                }
+            } catch (err) {
+                showToast(`Gagal menyesuaikan prompt: ${err.message}`);
+            } finally {
+                btnSyncImagesEl.disabled = false;
+                btnSyncImagesEl.innerHTML = '<i data-lucide="wand-2" class="h-3 w-3"></i><span>Sesuaikan</span>';
+                lucide.createIcons();
+            }
+        }
+        btnSyncImagesEl.addEventListener('click', handleSyncVideoWithImages);
 
         btnUploadImageEl.addEventListener('click', () => refImageInputEl.click());
         refImageInputEl.addEventListener('change', async (e) => {
@@ -1323,7 +1511,8 @@ Jika pengguna meminta naskah/skrip/cerita, tulis langsung 5 adegan berurutan (Ad
                 if (isVideo) {
                     const v = document.createElement('video');
                     v.src = url;
-                    v.muted = true;
+                    v.muted = false;
+                    v.volume = 1.0;
                     v.playsInline = true;
                     v.addEventListener('loadedmetadata', () => {
                         if (v.duration && isFinite(v.duration)) {
@@ -1359,6 +1548,7 @@ Jika pengguna meminta naskah/skrip/cerita, tulis langsung 5 adegan berurutan (Ad
 
         btnEditorPlayEl.addEventListener('click', () => {
             if (editorIsExporting) return;
+            ensureEditorAudioPipeline();
             playEditorSequence(() => {
                 editorStatusEl.textContent = 'Pratinjau selesai.';
             });
@@ -1375,9 +1565,34 @@ Jika pengguna meminta naskah/skrip/cerita, tulis langsung 5 adegan berurutan (Ad
             btnEditorExportEl.disabled = true;
             btnEditorPlayEl.disabled = true;
 
-            const stream = editorCanvasEl.captureStream(30);
-            const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
-            const recorder = new MediaRecorder(stream, { mimeType: mime });
+            const audioPipe = ensureEditorAudioPipeline();
+            const videoStream = editorCanvasEl.captureStream(30);
+            const combinedTracks = [...videoStream.getVideoTracks()];
+
+            if (audioPipe) {
+                editorClips.forEach((clip) => {
+                    if (clip.type === 'video' && clip.el && !clip.audioSource) {
+                        try {
+                            const src = audioPipe.ctx.createMediaElementSource(clip.el);
+                            src.connect(audioPipe.dest);
+                            src.connect(audioPipe.ctx.destination);
+                            clip.audioSource = src;
+                        } catch (_) {}
+                    }
+                });
+                audioPipe.dest.stream.getAudioTracks().forEach(t => combinedTracks.push(t));
+            }
+
+            const stream = new MediaStream(combinedTracks);
+            const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+                ? 'video/webm;codecs=vp9,opus'
+                : (MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm');
+            let recorder;
+            try {
+                recorder = new MediaRecorder(stream, { mimeType: mime });
+            } catch (_) {
+                recorder = new MediaRecorder(stream);
+            }
             const chunks = [];
 
             recorder.ondataavailable = (ev) => {
@@ -1408,6 +1623,7 @@ Jika pengguna meminta naskah/skrip/cerita, tulis langsung 5 adegan berurutan (Ad
         });
 
         // Rotasi otomatis setiap kali web dibuka
+        renderVideoRefSlots();
         loadFreshRandomTopics();
         fetchViralTopicsLast3Days(false);
     </script>
