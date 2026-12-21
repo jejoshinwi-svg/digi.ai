@@ -117,7 +117,7 @@
 
                 <button id="btn-reset-chat" type="button" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-slate-900/75 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-cyan-400/50 hover:text-cyan-200">
                     <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
-                    <span>Reset Obrolan</span>
+                    <span>Reset Proyek</span>
                 </button>
 
                 <button id="btn-copy-all-videos" type="button" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-violet-400/35 bg-violet-950/50 px-3 py-1.5 text-xs font-medium text-violet-100 transition hover:bg-violet-500 hover:text-white">
@@ -135,7 +135,7 @@
                     <span>digi.ai</span>
                 </button>
 
-                <button id="btn-api-key" type="button" title="Atur Gemini API Key" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-400/40 bg-amber-950/50 px-3 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-400 hover:text-slate-950">
+                <button id="btn-api-key" type="button" title="Atur Gemini API Key & Model" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-400/40 bg-amber-950/50 px-3 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-400 hover:text-slate-950">
                     <i data-lucide="key-round" class="h-3.5 w-3.5"></i>
                     <span>API Key</span>
                 </button>
@@ -157,7 +157,7 @@
                 <div class="flex h-[560px] flex-col overflow-hidden rounded-3xl glass-panel lg:h-[calc(100vh-145px)]">
                     <div class="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
                         <span class="text-[11px] font-semibold tracking-wider text-slate-300">KOLOM OBROLAN</span>
-                        <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-300">
+                        <span id="ai-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-300">
                             <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
                             AI Siap
                         </span>
@@ -308,7 +308,7 @@
         </div>
     </div>
 
-    <!-- Modal Pengaturan Gemini API Key -->
+    <!-- Modal Pengaturan Gemini API Key & Model -->
     <div id="api-key-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
         <div class="w-full max-w-md overflow-hidden rounded-3xl border border-amber-400/35 bg-[#0d1930] shadow-2xl">
             <div class="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
@@ -322,9 +322,17 @@
             </div>
             <div class="space-y-3 p-5">
                 <p class="text-xs leading-relaxed text-slate-300">
-                    Saat dijalankan di <strong>GitHub Pages</strong>, tempelkan API Key Anda di sini. Key hanya disimpan di browser HP Anda (<code>localStorage</code>) dan <strong>tidak pernah</strong> ikut ter-upload ke GitHub.
+                    Saat dijalankan di <strong>GitHub Pages</strong>, tempelkan API Key Anda di sini. Key hanya disimpan di browser Anda (<code>localStorage</code>) dan <strong>tidak pernah</strong> ikut ter-upload ke GitHub.
                 </p>
-                <input id="api-key-input" type="password" placeholder="Tempel API Key (contoh: AIzaSy...)" class="w-full rounded-xl border border-amber-400/30 bg-slate-950/85 px-3.5 py-2.5 text-xs text-white placeholder-slate-400 focus:border-amber-400 focus:outline-none">
+                <div class="space-y-1">
+                    <label for="api-key-input" class="text-[11px] font-semibold text-slate-300">API Key</label>
+                    <input id="api-key-input" type="password" placeholder="Tempel API Key (contoh: AIzaSy...)" class="w-full rounded-xl border border-amber-400/30 bg-slate-950/85 px-3.5 py-2.5 text-xs text-white placeholder-slate-400 focus:border-amber-400 focus:outline-none">
+                </div>
+                <div class="space-y-1">
+                    <label for="api-model-input" class="text-[11px] font-semibold text-slate-300">Model Gemini</label>
+                    <input id="api-model-input" type="text" placeholder="gemini-3-flash-preview" class="w-full rounded-xl border border-white/15 bg-slate-950/85 px-3.5 py-2 text-xs text-white placeholder-slate-400 focus:border-cyan-400 focus:outline-none">
+                    <p class="text-[10px] text-slate-400">Ubah nama model jika versi preview berganti di kemudian hari.</p>
+                </div>
                 <div class="flex items-center justify-between gap-2 pt-1">
                     <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-medium text-cyan-300 underline hover:text-cyan-200">Ambil API Key gratis →</a>
                     <div class="flex items-center gap-2">
@@ -397,6 +405,16 @@
     <script>
         lucide.createIcons();
 
+        // Konstanta penyimpanan & konfigurasi default
+        const DEFAULT_MODEL = 'gemini-3-flash-preview';
+        const STORAGE_KEYS = {
+            apiKey: 'digi_ai_gemini_key',
+            model: 'digi_ai_gemini_model',
+            seenTopics: 'digi_ai_seen_topics',
+            topicQueue: 'digi_ai_topic_queue',
+            project: 'digi_ai_project_state'
+        };
+
         const chatMessagesEl = document.getElementById('chat-messages');
         const chatFormEl = document.getElementById('chat-form');
         const chatInputEl = document.getElementById('chat-input');
@@ -418,21 +436,20 @@
         const btnClearVideoRefsEl = document.getElementById('btn-clear-video-refs');
         const videoRefSlotsEl = document.getElementById('video-ref-slots');
         const videoRefFileInputEl = document.getElementById('video-ref-file-input');
+        const aiStatusBadgeEl = document.getElementById('ai-status-badge');
 
         // 5 Slot Gambar Referensi di Kolom Video
         const videoRefImages = [null, null, null, null, null]; // { base64, mimeType, dataUrl, name }
         let activeVideoRefSlot = -1;
 
-        // State utama aplikasi (API Key & rasio frame aktif)
-        const defaultApiKey = "";
-        let apiKey = localStorage.getItem('digi_ai_gemini_key') || defaultApiKey;
+        // State utama aplikasi
+        let apiKey = localStorage.getItem(STORAGE_KEYS.apiKey) || '';
+        let geminiModel = localStorage.getItem(STORAGE_KEYS.model) || DEFAULT_MODEL;
         let selectedFrame = '9:16';
         let pendingRefImage = null; // { base64, mimeType, dataUrl, name }
         let chatHistory = [];
         let lastVideoScenes = [];
         let lastImagePromptText = '';
-        let firstGeneratedUserText = '';
-        let firstGeneratedAiReply = '';
         let firstGeneratedBubbleEl = null;
         let autoIntervalId = null;
         let autoSecondsLeft = 3600;
@@ -447,6 +464,104 @@
                 toastEl.classList.remove('opacity-100', 'translate-y-0');
                 toastEl.classList.add('opacity-0', 'translate-y-4');
             }, 2600);
+        }
+
+        function updateAiStatusBadge() {
+            const hasKey = Boolean(apiKey || localStorage.getItem(STORAGE_KEYS.apiKey));
+            if (hasKey) {
+                aiStatusBadgeEl.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-300';
+                aiStatusBadgeEl.innerHTML = '<span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>AI Siap';
+            } else {
+                aiStatusBadgeEl.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-300';
+                aiStatusBadgeEl.innerHTML = '<span class="h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>API Key Kosong';
+            }
+        }
+
+        function openApiKeyModal() {
+            apiKeyInputEl.value = localStorage.getItem(STORAGE_KEYS.apiKey) || '';
+            apiModelInputEl.value = localStorage.getItem(STORAGE_KEYS.model) || DEFAULT_MODEL;
+            apiKeyModalEl.classList.remove('hidden');
+            apiKeyModalEl.classList.add('flex');
+        }
+
+        function ensureApiKey() {
+            const activeKey = (apiKey || localStorage.getItem(STORAGE_KEYS.apiKey) || '').trim();
+            if (!activeKey) {
+                showToast('Masukkan Gemini API Key terlebih dahulu!');
+                openApiKeyModal();
+                return false;
+            }
+            apiKey = activeKey;
+            return true;
+        }
+
+        // Persistensi data proyek ke localStorage
+        function saveProjectState() {
+            try {
+                const compactHistory = chatHistory.map(turn => ({
+                    role: turn.role,
+                    parts: (turn.parts || []).filter(p => !p.inlineData)
+                })).filter(turn => turn.parts.length > 0);
+
+                const state = {
+                    selectedFrame,
+                    chatHistory: compactHistory,
+                    lastImagePromptText,
+                    lastVideoScenes
+                };
+                localStorage.setItem(STORAGE_KEYS.project, JSON.stringify(state));
+            } catch (_) {}
+        }
+
+        function saveTopicQueue() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.topicQueue, JSON.stringify(topicQueue));
+            } catch (_) {}
+        }
+
+        function applyFrameUI(frame) {
+            selectedFrame = frame === '16:9' ? '16:9' : '9:16';
+            videoFrameBadgeEl.textContent = selectedFrame;
+            document.querySelectorAll('.frame-btn').forEach(b => {
+                if (b.dataset.frame === selectedFrame) {
+                    b.className = 'frame-btn rounded-lg bg-cyan-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 transition';
+                } else {
+                    b.className = 'frame-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition hover:text-white';
+                }
+            });
+        }
+
+        function restoreProjectState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.project);
+                if (!raw) return;
+                const state = JSON.parse(raw);
+
+                if (state.selectedFrame) {
+                    applyFrameUI(state.selectedFrame);
+                }
+                if (Array.isArray(state.chatHistory) && state.chatHistory.length > 0) {
+                    chatHistory = state.chatHistory;
+                    chatMessagesEl.innerHTML = '';
+                    chatHistory.forEach(turn => {
+                        const text = (turn.parts || []).map(p => p.text || '').join('\n').trim();
+                        if (!text) return;
+                        const role = turn.role === 'user' ? 'user' : 'ai';
+                        const bubble = appendMessage(role, text);
+                        if (role === 'ai' && !firstGeneratedBubbleEl) {
+                            firstGeneratedBubbleEl = bubble;
+                        }
+                    });
+                }
+                if (state.lastImagePromptText) {
+                    lastImagePromptText = state.lastImagePromptText;
+                    imagePromptContentEl.textContent = lastImagePromptText;
+                }
+                if (Array.isArray(state.lastVideoScenes) && state.lastVideoScenes.length > 0) {
+                    lastVideoScenes = state.lastVideoScenes;
+                    renderVideoCards(lastVideoScenes);
+                }
+            } catch (_) {}
         }
 
         // Kumpulan topik acak & antrean rotasi otomatis
@@ -488,6 +603,7 @@
         const apiKeyModalEl = document.getElementById('api-key-modal');
         const btnCloseApiModalEl = document.getElementById('btn-close-api-modal');
         const apiKeyInputEl = document.getElementById('api-key-input');
+        const apiModelInputEl = document.getElementById('api-model-input');
         const btnSaveApiKeyEl = document.getElementById('btn-save-api-key');
         const btnClearApiKeyEl = document.getElementById('btn-clear-api-key');
 
@@ -616,8 +732,9 @@
         }
 
         async function callGeminiWithRetry(payload, maxRetries = 2) {
-            const activeKey = apiKey || localStorage.getItem('digi_ai_gemini_key') || '';
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${activeKey}`;
+            const activeKey = apiKey || localStorage.getItem(STORAGE_KEYS.apiKey) || '';
+            const activeModel = (geminiModel || localStorage.getItem(STORAGE_KEYS.model) || DEFAULT_MODEL).trim();
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(activeModel)}:generateContent?key=${activeKey}`;
             let lastErr = null;
             for (let attempt = 0; attempt <= maxRetries; attempt++) {
                 try {
@@ -653,6 +770,7 @@
             e.preventDefault();
             const text = chatInputEl.value.trim();
             if (!text && !pendingRefImage) return;
+            if (!ensureApiKey()) return;
 
             const refImg = pendingRefImage;
             const userText = text || 'Buat cerita dan naskah berdasarkan referensi gambar ini.';
@@ -687,9 +805,7 @@ Jika pengguna meminta naskah/skrip/cerita, tulis langsung 5 adegan berurutan (Ad
 
                 loadingBubble.querySelector('p').textContent = reply;
                 chatHistory.push({ role: 'model', parts: [{ text: reply }] });
-                if (!firstGeneratedAiReply) {
-                    firstGeneratedUserText = userText;
-                    firstGeneratedAiReply = reply;
+                if (!firstGeneratedBubbleEl) {
                     firstGeneratedBubbleEl = loadingBubble;
                 }
                 chatHistory = chatHistory.map((turn, idx) => {
@@ -698,12 +814,14 @@ Jika pengguna meminta naskah/skrip/cerita, tulis langsung 5 adegan berurutan (Ad
                     }
                     return turn;
                 });
+                saveProjectState();
             } catch (err) {
                 loadingBubble.querySelector('p').textContent = `Maaf, AI belum berhasil menyusun respons (${err.message}).`;
             }
         }
 
         async function handleGenerate() {
+            if (!ensureApiKey()) return;
             if (chatHistory.length === 0) {
                 showToast('Tulis ide cerita dulu di kolom Master Prompt!');
                 chatInputEl.focus();
@@ -732,6 +850,7 @@ Jika pengguna meminta naskah/skrip/cerita, tulis langsung 5 adegan berurutan (Ad
      * Fokus pada visual, gerakan kamera yang menyambung halus antar adegan, ekspresi, dan efek suara latar/SFX.
      * AUDIO & NARASI 100% BAHASA INDONESIA (DILARANG bahasa Inggris): Jika karakter berbicara, gunakan dialog Bahasa Indonesia. Jika karakter TIDAK berbicara, WAJIB diisi monolog Voice-Over Narator Bahasa Indonesia dengan spesifikasi suara yang IDENTIK di semua adegan (contoh: "Voice-Over Narator: suara pria dewasa hangat, bariton tenang, tempo sedang, intonasi bercerita konsisten"). JANGAN tampilkan teks dialog/subtitle di layar.
      * WAJIB akhiri dengan: "satu frame penuh utuh, tanpa split-screen, tanpa kolase, tanpa teks, tanpa huruf, tanpa angka, tanpa subtitle, tanpa UI/HUD bertulisan, tanpa watermark, tanpa logo").`;
+
             const payload = {
                 contents: [...chatHistory, { role: 'user', parts: [{ text: genPrompt }] }],
                 generationConfig: {
@@ -771,6 +890,7 @@ Jika pengguna meminta naskah/skrip/cerita, tulis langsung 5 adegan berurutan (Ad
 
                 lastVideoScenes = Array.isArray(data.videoScenes) ? data.videoScenes : [];
                 renderVideoCards(lastVideoScenes);
+                saveProjectState();
                 showToast('5 prompt gambar & 5 adegan video siap!');
             } catch (err) {
                 imagePromptContentEl.textContent = `Gagal membuat prompt gambar: ${err.message}`;
@@ -822,15 +942,18 @@ Jika pengguna meminta naskah/skrip/cerita, tulis langsung 5 adegan berurutan (Ad
             });
         }
 
-        // Render 5 Slot Gambar Referensi di Kolom Video
+        // Render 5 Slot Gambar Referensi di Kolom Video (dengan tombol hapus per slot)
         function renderVideoRefSlots() {
             videoRefSlotsEl.innerHTML = '';
             for (let i = 0; i < 5; i++) {
                 const imgData = videoRefImages[i];
+                const wrap = document.createElement('div');
+                wrap.className = 'relative aspect-square';
+
                 const slot = document.createElement('button');
                 slot.type = 'button';
                 slot.title = imgData ? `Gambar ${i + 1}: ${imgData.name} (klik untuk ganti)` : `Upload Gambar ${i + 1}`;
-                slot.className = `relative flex aspect-square items-center justify-center overflow-hidden rounded-xl border transition ${imgData ? 'border-emerald-400/70 bg-slate-900' : 'border-dashed border-white/20 bg-slate-900/60 hover:border-cyan-400/60'}`;
+                slot.className = `flex h-full w-full items-center justify-center overflow-hidden rounded-xl border transition ${imgData ? 'border-emerald-400/70 bg-slate-900' : 'border-dashed border-white/20 bg-slate-900/60 hover:border-cyan-400/60'}`;
 
                 if (imgData) {
                     const img = document.createElement('img');
@@ -840,18 +963,33 @@ Jika pengguna meminta naskah/skrip/cerita, tulis langsung 5 adegan berurutan (Ad
                     slot.appendChild(img);
 
                     const badge = document.createElement('span');
-                    badge.className = 'absolute bottom-0.5 left-0.5 rounded bg-slate-950/85 px-1 text-[9px] font-bold text-emerald-300';
+                    badge.className = 'absolute bottom-0.5 left-0.5 rounded bg-slate-950/85 px-1 text-[9px] font-bold text-emerald-300 pointer-events-none';
                     badge.textContent = String(i + 1);
-                    slot.appendChild(badge);
+                    wrap.appendChild(slot);
+                    wrap.appendChild(badge);
+
+                    const delSlotBtn = document.createElement('button');
+                    delSlotBtn.type = 'button';
+                    delSlotBtn.title = `Hapus Gambar ${i + 1}`;
+                    delSlotBtn.className = 'absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-slate-950/90 text-rose-300 transition hover:bg-rose-500 hover:text-white';
+                    delSlotBtn.innerHTML = '<i data-lucide="x" class="h-2.5 w-2.5"></i>';
+                    delSlotBtn.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        videoRefImages[i] = null;
+                        renderVideoRefSlots();
+                        showToast(`Gambar slot ${i + 1} dihapus.`);
+                    });
+                    wrap.appendChild(delSlotBtn);
                 } else {
                     slot.innerHTML = `<div class="flex flex-col items-center gap-0.5 text-slate-400"><span class="text-[10px] font-bold">${i + 1}</span><i data-lucide="image-plus" class="h-3.5 w-3.5"></i></div>`;
+                    wrap.appendChild(slot);
                 }
 
                 slot.addEventListener('click', () => {
                     activeVideoRefSlot = i;
                     videoRefFileInputEl.click();
                 });
-                videoRefSlotsEl.appendChild(slot);
+                videoRefSlotsEl.appendChild(wrap);
             }
             lucide.createIcons();
         }
@@ -877,6 +1015,7 @@ Jika pengguna meminta naskah/skrip/cerita, tulis langsung 5 adegan berurutan (Ad
 
         // Tombol "Sesuaikan": Analisa 5 gambar lalu sinkronkan dengan prompt video awal
         async function handleSyncVideoWithImages() {
+            if (!ensureApiKey()) return;
             const uploadedIndices = videoRefImages.map((img, i) => img ? i : -1).filter(i => i >= 0);
             if (uploadedIndices.length === 0) {
                 showToast('Upload minimal 1 gambar di slot 1–5 terlebih dahulu!');
@@ -948,6 +1087,7 @@ Gambar terlampir untuk slot nomor: ${uploadedIndices.map(i => i + 1).join(', ')}
                 if (Array.isArray(data.videoScenes) && data.videoScenes.length > 0) {
                     lastVideoScenes = data.videoScenes;
                     renderVideoCards(lastVideoScenes);
+                    saveProjectState();
                     showToast('Prompt video berhasil disinkronkan dengan gambar!');
                 } else {
                     throw new Error('Hasil sinkronisasi kosong.');
@@ -988,12 +1128,8 @@ Gambar terlampir untuk slot nomor: ${uploadedIndices.map(i => i + 1).join(', ')}
 
         document.querySelectorAll('.frame-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                selectedFrame = btn.dataset.frame;
-                videoFrameBadgeEl.textContent = selectedFrame;
-                document.querySelectorAll('.frame-btn').forEach(b => {
-                    b.className = 'frame-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition hover:text-white';
-                });
-                btn.className = 'frame-btn rounded-lg bg-cyan-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 transition';
+                applyFrameUI(btn.dataset.frame);
+                saveProjectState();
                 showToast(`Rasio frame diatur ke ${selectedFrame}`);
             });
         });
@@ -1001,35 +1137,48 @@ Gambar terlampir untuk slot nomor: ${uploadedIndices.map(i => i + 1).join(', ')}
         document.querySelectorAll('.episode-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const ep = btn.dataset.episode;
-                if (ep === '1') {
-                    if (firstGeneratedBubbleEl) {
-                        firstGeneratedBubbleEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        firstGeneratedBubbleEl.classList.add('ring-2', 'ring-cyan-400');
-                        setTimeout(() => firstGeneratedBubbleEl?.classList.remove('ring-2', 'ring-cyan-400'), 1600);
-                        showToast('Menampilkan hasil Episode 1 (prompt pertama)');
-                    } else {
-                        showToast('Belum ada Episode 1. Kirim prompt pertama dulu!');
-                        chatInputEl.focus();
-                    }
+                if (ep === '1' && firstGeneratedBubbleEl) {
+                    firstGeneratedBubbleEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    firstGeneratedBubbleEl.classList.add('ring-2', 'ring-cyan-400');
+                    setTimeout(() => firstGeneratedBubbleEl?.classList.remove('ring-2', 'ring-cyan-400'), 1600);
+                    showToast('Menampilkan hasil Episode 1');
                     return;
                 }
-                chatInputEl.value = `Buatkan skrip Episode ${ep} (40 detik / 5 adegan × 8 detik) dalam rasio frame ${selectedFrame}, lanjutkan alur cerita secara konsisten.`;
+                if (ep === '1') {
+                    chatInputEl.value = `Buatkan skrip Episode 1 (40 detik / 5 adegan × 8 detik) dalam rasio frame ${selectedFrame}, lengkap dengan Character Lock, Location Lock, dan Voice-Over Bahasa Indonesia.`;
+                } else {
+                    chatInputEl.value = `Buatkan skrip Episode ${ep} (40 detik / 5 adegan × 8 detik) dalam rasio frame ${selectedFrame}, lanjutkan alur cerita secara konsisten.`;
+                }
                 chatInputEl.focus();
             });
         });
 
         function saveSeenTopics(topics) {
             try {
-                const prev = JSON.parse(localStorage.getItem('digi_ai_seen_topics') || '[]');
+                const prev = JSON.parse(localStorage.getItem(STORAGE_KEYS.seenTopics) || '[]');
                 const merged = [...new Set([...topics, ...prev])].slice(0, 30);
-                localStorage.setItem('digi_ai_seen_topics', JSON.stringify(merged));
+                localStorage.setItem(STORAGE_KEYS.seenTopics, JSON.stringify(merged));
             } catch (_) {}
+        }
+
+        function loadInitialTopics() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.topicQueue) || '[]');
+                if (Array.isArray(saved) && saved.length > 0) {
+                    topicQueue.length = 0;
+                    topicQueue.push(...saved);
+                    currentTopicIndex = -1;
+                    renderTopicList();
+                    return;
+                }
+            } catch (_) {}
+            loadFreshRandomTopics();
         }
 
         function loadFreshRandomTopics() {
             let seen = [];
             try {
-                seen = JSON.parse(localStorage.getItem('digi_ai_seen_topics') || '[]');
+                seen = JSON.parse(localStorage.getItem(STORAGE_KEYS.seenTopics) || '[]');
             } catch (_) {}
             const unseen = topicPool.filter(t => !seen.includes(t));
             const source = unseen.length >= 5 ? unseen : [...topicPool];
@@ -1039,6 +1188,7 @@ Gambar terlampir untuk slot nomor: ${uploadedIndices.map(i => i + 1).join(', ')}
             topicQueue.push(...selected);
             currentTopicIndex = -1;
             saveSeenTopics(shuffled.slice(0, 5));
+            saveTopicQueue();
             renderTopicList();
         }
 
@@ -1050,10 +1200,8 @@ Gambar terlampir untuk slot nomor: ${uploadedIndices.map(i => i + 1).join(', ')}
         }
 
         async function fetchViralTopicsLast3Days(showNotification = true) {
-            const activeKey = apiKey || localStorage.getItem('digi_ai_gemini_key') || '';
-            if (!activeKey) {
+            if (!ensureApiKey()) {
                 loadFreshRandomTopics();
-                if (showNotification) showToast('Isi API Key untuk topik viral real-time (memakai rotasi baru).');
                 return;
             }
             const { start, end } = getRecentDateRange();
@@ -1080,6 +1228,7 @@ Gambar terlampir untuk slot nomor: ${uploadedIndices.map(i => i + 1).join(', ')}
                     topicQueue.push(...lines.map(l => l.replace(/9:16|16:9/g, selectedFrame)));
                     currentTopicIndex = -1;
                     saveSeenTopics(topicQueue);
+                    saveTopicQueue();
                     renderTopicList();
                     if (showNotification) showToast(`5 topik viral (${start} - ${end}) dimuat!`);
                 } else {
@@ -1137,6 +1286,7 @@ Gambar terlampir untuk slot nomor: ${uploadedIndices.map(i => i + 1).join(', ')}
                     topicQueue.splice(idx, 1);
                     if (currentTopicIndex === idx) currentTopicIndex = -1;
                     else if (currentTopicIndex > idx) currentTopicIndex--;
+                    saveTopicQueue();
                     renderTopicList();
                 });
 
@@ -1206,6 +1356,7 @@ Gambar terlampir untuk slot nomor: ${uploadedIndices.map(i => i + 1).join(', ')}
             if (!val) return;
             topicQueue.push(val);
             newTopicInputEl.value = '';
+            saveTopicQueue();
             renderTopicList();
             showToast('Topik ditambahkan ke antrean!');
         });
@@ -1226,19 +1377,19 @@ Gambar terlampir untuk slot nomor: ${uploadedIndices.map(i => i + 1).join(', ')}
         });
         btnResetChatEl.addEventListener('click', () => {
             chatHistory = [];
-            firstGeneratedUserText = '';
-            firstGeneratedAiReply = '';
             firstGeneratedBubbleEl = null;
-            chatMessagesEl.innerHTML = `<div class="max-w-[92%] rounded-2xl border border-cyan-400/20 bg-slate-900/80 px-3.5 py-2.5 text-slate-200"><p class="leading-relaxed">Obrolan telah direset. Silakan tulis ide cerita baru di kolom <strong>Master Prompt</strong>!</p></div>`;
-            showToast('Obrolan direset.');
+            lastImagePromptText = '';
+            lastVideoScenes = [];
+            clearPendingRefImage();
+            chatMessagesEl.innerHTML = `<div class="max-w-[92%] rounded-2xl border border-cyan-400/20 bg-slate-900/80 px-3.5 py-2.5 text-slate-200"><p class="leading-relaxed">Proyek telah direset. Silakan tulis ide cerita baru di kolom <strong>Master Prompt</strong>!</p></div>`;
+            imagePromptContentEl.innerHTML = `<p class="text-slate-400">Belum ada prompt gambar. Tulis ide di kolom Master Prompt lalu klik <strong>GENERATE</strong> untuk membuat 5 prompt gambar berurutan.</p>`;
+            videoCardsContainerEl.innerHTML = `<p class="p-1 text-xs text-slate-400">Belum ada adegan video. Klik <strong>GENERATE</strong> setelah Anda berdiskusi di kolom Master Prompt.</p>`;
+            localStorage.removeItem(STORAGE_KEYS.project);
+            showToast('Obrolan, prompt gambar & adegan video direset.');
         });
         btnShareLinkEl.addEventListener('click', () => copyTextToClipboard(`digi.ai — ${window.location.href}`));
 
-        btnApiKeyEl.addEventListener('click', () => {
-            apiKeyInputEl.value = localStorage.getItem('digi_ai_gemini_key') || '';
-            apiKeyModalEl.classList.remove('hidden');
-            apiKeyModalEl.classList.add('flex');
-        });
+        btnApiKeyEl.addEventListener('click', openApiKeyModal);
         btnCloseApiModalEl.addEventListener('click', () => {
             apiKeyModalEl.classList.add('hidden');
             apiKeyModalEl.classList.remove('flex');
@@ -1251,18 +1402,25 @@ Gambar terlampir untuk slot nomor: ${uploadedIndices.map(i => i + 1).join(', ')}
         });
         btnSaveApiKeyEl.addEventListener('click', () => {
             const val = apiKeyInputEl.value.trim();
+            const modelVal = apiModelInputEl.value.trim() || DEFAULT_MODEL;
             if (!val) return showToast('Tempel API Key terlebih dahulu.');
-            localStorage.setItem('digi_ai_gemini_key', val);
+            localStorage.setItem(STORAGE_KEYS.apiKey, val);
+            localStorage.setItem(STORAGE_KEYS.model, modelVal);
             apiKey = val;
+            geminiModel = modelVal;
+            updateAiStatusBadge();
             apiKeyModalEl.classList.add('hidden');
             apiKeyModalEl.classList.remove('flex');
-            showToast('API Key tersimpan di browser Anda!');
-            fetchViralTopicsLast3Days(true);
+            showToast(`API Key & model (${modelVal}) tersimpan!`);
         });
         btnClearApiKeyEl.addEventListener('click', () => {
-            localStorage.removeItem('digi_ai_gemini_key');
-            apiKey = defaultApiKey;
+            localStorage.removeItem(STORAGE_KEYS.apiKey);
+            localStorage.removeItem(STORAGE_KEYS.model);
+            apiKey = '';
+            geminiModel = DEFAULT_MODEL;
             apiKeyInputEl.value = '';
+            apiModelInputEl.value = DEFAULT_MODEL;
+            updateAiStatusBadge();
             showToast('API Key dihapus dari browser.');
         });
 
@@ -1350,6 +1508,18 @@ Gambar terlampir untuk slot nomor: ${uploadedIndices.map(i => i + 1).join(', ')}
             }
         }
 
+        function moveEditorClip(idx, direction) {
+            const target = idx + direction;
+            if (target < 0 || target >= editorClips.length) return;
+            const temp = editorClips[idx];
+            editorClips[idx] = editorClips[target];
+            editorClips[target] = temp;
+            renderEditorClipsList();
+            if (!editorIsPlaying && editorClips[0]) {
+                drawEditorFrame(editorClips[0]);
+            }
+        }
+
         function renderEditorClipsList() {
             editorClipsListEl.innerHTML = '';
             if (editorClips.length === 0) {
@@ -1373,18 +1543,46 @@ Gambar terlampir untuk slot nomor: ${uploadedIndices.map(i => i + 1).join(', ')}
                 label.appendChild(badge);
                 label.appendChild(nameEl);
 
+                const actions = document.createElement('div');
+                actions.className = 'flex shrink-0 items-center gap-1';
+
+                const upBtn = document.createElement('button');
+                upBtn.type = 'button';
+                upBtn.title = 'Geser naik';
+                upBtn.disabled = idx === 0;
+                upBtn.className = 'rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-white disabled:opacity-30';
+                upBtn.innerHTML = '<i data-lucide="arrow-up" class="h-3.5 w-3.5"></i>';
+                upBtn.addEventListener('click', () => moveEditorClip(idx, -1));
+
+                const downBtn = document.createElement('button');
+                downBtn.type = 'button';
+                downBtn.title = 'Geser turun';
+                downBtn.disabled = idx === editorClips.length - 1;
+                downBtn.className = 'rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-white disabled:opacity-30';
+                downBtn.innerHTML = '<i data-lucide="arrow-down" class="h-3.5 w-3.5"></i>';
+                downBtn.addEventListener('click', () => moveEditorClip(idx, 1));
+
                 const delBtn = document.createElement('button');
                 delBtn.type = 'button';
-                delBtn.className = 'rounded-lg p-1 text-slate-400 hover:bg-rose-500/20 hover:text-rose-300';
+                delBtn.title = 'Hapus klip';
+                delBtn.className = 'rounded-lg p-1 text-slate-400 transition hover:bg-rose-500/20 hover:text-rose-300';
                 delBtn.innerHTML = '<i data-lucide="trash-2" class="h-3.5 w-3.5"></i>';
                 delBtn.addEventListener('click', () => {
-                    editorClips.splice(idx, 1);
+                    const [removed] = editorClips.splice(idx, 1);
+                    if (removed && removed.url) {
+                        try { URL.revokeObjectURL(removed.url); } catch (_) {}
+                    }
                     renderEditorClipsList();
                     if (editorClips[0]) drawEditorFrame(editorClips[0]);
+                    else syncEditorCanvasSize();
                 });
 
+                actions.appendChild(upBtn);
+                actions.appendChild(downBtn);
+                actions.appendChild(delBtn);
+
                 top.appendChild(label);
-                top.appendChild(delBtn);
+                top.appendChild(actions);
 
                 const controls = document.createElement('div');
                 controls.className = 'grid grid-cols-1 gap-2 sm:grid-cols-12';
@@ -1622,10 +1820,11 @@ Gambar terlampir untuk slot nomor: ${uploadedIndices.map(i => i + 1).join(', ')}
             });
         });
 
-        // Rotasi otomatis setiap kali web dibuka
+        // Inisialisasi awal (tanpa auto-fetch API saat halaman dibuka)
+        updateAiStatusBadge();
         renderVideoRefSlots();
-        loadFreshRandomTopics();
-        fetchViralTopicsLast3Days(false);
+        restoreProjectState();
+        loadInitialTopics();
     </script>
 </body>
 </html>
