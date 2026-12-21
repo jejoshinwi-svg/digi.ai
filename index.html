@@ -1162,17 +1162,13 @@ Gambar terlampir untuk slot nomor: ${uploadedIndices.map(i => i + 1).join(', ')}
         }
 
         function loadInitialTopics() {
-            try {
-                const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.topicQueue) || '[]');
-                if (Array.isArray(saved) && saved.length > 0) {
-                    topicQueue.length = 0;
-                    topicQueue.push(...saved);
-                    currentTopicIndex = -1;
-                    renderTopicList();
-                    return;
-                }
-            } catch (_) {}
+            // Selalu muat 5 topik baru dari rotasi saat halaman dibuka
             loadFreshRandomTopics();
+            // Jika API Key sudah tersedia, ambil juga 5 topik viral terbaru secara otomatis
+            const activeKey = (apiKey || localStorage.getItem(STORAGE_KEYS.apiKey) || '').trim();
+            if (activeKey) {
+                fetchViralTopicsLast3Days(false);
+            }
         }
 
         function loadFreshRandomTopics() {
@@ -1180,15 +1176,19 @@ Gambar terlampir untuk slot nomor: ${uploadedIndices.map(i => i + 1).join(', ')}
             try {
                 seen = JSON.parse(localStorage.getItem(STORAGE_KEYS.seenTopics) || '[]');
             } catch (_) {}
-            const unseen = topicPool.filter(t => !seen.includes(t));
-            const source = unseen.length >= 5 ? unseen : [...topicPool];
-            const shuffled = source.sort(() => Math.random() - 0.5);
-            const selected = shuffled.slice(0, 5).map(t => t.replace(/9:16|16:9/g, selectedFrame));
+            let unseen = topicPool.filter(t => !seen.includes(t));
+            if (unseen.length < 5) {
+                seen = [];
+                try { localStorage.removeItem(STORAGE_KEYS.seenTopics); } catch (_) {}
+                unseen = [...topicPool];
+            }
+            const shuffled = unseen.sort(() => Math.random() - 0.5);
+            const pickedRaw = shuffled.slice(0, 5);
+            const selected = pickedRaw.map(t => t.replace(/9:16|16:9/g, selectedFrame));
             topicQueue.length = 0;
             topicQueue.push(...selected);
             currentTopicIndex = -1;
-            saveSeenTopics(shuffled.slice(0, 5));
-            saveTopicQueue();
+            saveSeenTopics(pickedRaw);
             renderTopicList();
         }
 
