@@ -37,7 +37,6 @@
     }
     .slot-ratio-9-16 { aspect-ratio: 9 / 16; }
     .slot-ratio-16-9 { aspect-ratio: 16 / 9; }
-    /* Custom scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
@@ -68,19 +67,10 @@
         Reset Proyek
       </button>
 
-      <!-- Dropdown Berita Viral -->
-      <div class="relative z-50">
-        <button id="btnBeritaViral" class="px-3 py-1.5 rounded-lg bg-violet-600/25 hover:bg-violet-600/40 border border-violet-500/40 text-violet-200 flex items-center gap-1.5 transition">
-          <span>Berita Viral</span>
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-        </button>
-        <div id="menuBeritaViral" class="hidden absolute right-0 mt-1.5 w-52 glass rounded-xl shadow-2xl border border-slate-600/60 overflow-hidden z-[999]">
-          <a href="https://trends.google.co.id/trending?geo=ID" target="_blank" class="block px-3.5 py-2 hover:bg-slate-700/70 text-slate-200">Google Trends Indonesia</a>
-          <a href="https://news.detik.com/indeks" target="_blank" class="block px-3.5 py-2 hover:bg-slate-700/70 text-slate-200">Detik News Terpopuler</a>
-          <a href="https://www.tribunnews.com/populer" target="_blank" class="block px-3.5 py-2 hover:bg-slate-700/70 text-slate-200">Tribunnews Populer</a>
-          <a href="https://www.kompas.com/tren" target="_blank" class="block px-3.5 py-2 hover:bg-slate-700/70 text-slate-200">Kompas Tren</a>
-        </div>
-      </div>
+      <!-- Tombol Pemicu Ide Konten Viral -->
+      <button id="btnBeritaViral" class="px-3 py-1.5 rounded-lg bg-violet-600/25 hover:bg-violet-600/40 border border-violet-500/40 text-violet-200 flex items-center gap-1.5 transition">
+        <span>Ide Viral (3)</span>
+      </button>
 
       <button id="btnApiKey" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 transition">
         API Key
@@ -103,9 +93,9 @@
       <!-- Area Obrolan -->
       <div id="chatLog" class="flex-1 p-4 space-y-3 overflow-y-auto text-sm">
         <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700/60 text-slate-200 leading-relaxed">
-          Halo! Ceritakan ide konten, skrip, atau gaya visual yang Anda inginkan.
+          Halo! Ceritakan ide konten, skrip, atau gaya visual yang Anda inginkan — atau klik tombol <strong>Ide Viral (3)</strong> di kanan atas untuk memilih topik otomatis.
           <br><br>
-          Setelah siap, klik tombol <strong>GENERATE 5 GAMBAR &amp; VIDEO</strong> di bawah untuk otomatis mengisi prompt di Kolom 2 dan Kolom 3.
+          Setelah siap, klik <strong>GENERATE 5 GAMBAR &amp; VIDEO</strong> di bawah untuk mengisi prompt di Kolom 2 dan Kolom 3.
         </div>
       </div>
 
@@ -154,9 +144,7 @@
       </div>
 
       <!-- Grid 2x3: Storyboard/Ref + Gambar 1..5 -->
-      <div id="imageGrid" class="flex-1 p-3 grid grid-cols-3 gap-2.5 content-start overflow-y-auto">
-        <!-- Slot di-render oleh JS -->
-      </div>
+      <div id="imageGrid" class="flex-1 p-3 grid grid-cols-3 gap-2.5 content-start overflow-y-auto"></div>
 
       <!-- Footer Kolom 2 -->
       <div class="p-3 border-t border-slate-700/60 bg-slate-900/40 flex flex-wrap items-center justify-between gap-2">
@@ -187,11 +175,8 @@
 
       <!-- Body: 5 Slot Video di kiri + Video Full di kanan -->
       <div class="flex-1 p-3 grid grid-cols-12 gap-3 overflow-y-auto">
-        <!-- List 5 Video -->
         <div class="col-span-5 flex flex-col gap-2">
-          <div id="videoSlots" class="flex flex-col gap-2">
-            <!-- Slot Video 1..5 di-render oleh JS -->
-          </div>
+          <div id="videoSlots" class="flex flex-col gap-2"></div>
           <div class="grid grid-cols-1 gap-1.5 pt-1">
             <button id="btnGenVideos" class="py-1.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/40 text-emerald-200 text-xs font-semibold transition">
               Generate
@@ -273,6 +258,30 @@
     </div>
   </div>
 
+  <!-- ================= MODAL POPUP PEMICU IDE KONTEN VIRAL ================= -->
+  <div id="ideaModal" class="hidden fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass w-full max-w-lg rounded-2xl border border-slate-600/70 shadow-2xl overflow-hidden">
+      <div class="px-5 py-3 border-b border-slate-700/70 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-bold text-white">Pemicu Ide Konten Viral</h2>
+          <p class="text-[11px] text-slate-400">Otomatis berganti setiap halaman dibuka — klik 1 opsi untuk langsung masuk ke Kartu 1</p>
+        </div>
+        <button id="btnCloseIdeaModal" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+
+      <div id="ideaOptionsContainer" class="p-4 space-y-2.5"></div>
+
+      <div class="px-5 py-3 border-t border-slate-700/70 flex items-center justify-between bg-slate-900/50">
+        <button id="btnShuffleIdeas" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs text-slate-200 transition">
+          Acak 3 Ide Lain
+        </button>
+        <button id="btnCancelIdeaModal" class="px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white transition">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= TOAST ================= -->
   <div id="toast" class="fixed bottom-4 right-4 z-[200] hidden px-4 py-2.5 rounded-xl glass border border-cyan-400/50 text-xs text-cyan-100 shadow-xl"></div>
 
@@ -287,7 +296,6 @@
       hasUserRef: false,
       imagePrompts: ['', '', '', '', ''],
       videoPrompts: ['', '', '', '', ''],
-      // slots: { url, status: 'idle'|'loading'|'done'|'error' }
       refSlot: { url: '', status: 'idle' },
       imageSlots: Array.from({ length: 5 }, () => ({ url: '', status: 'idle' })),
       videoSlots: Array.from({ length: 5 }, () => ({ url: '', status: 'idle' })),
@@ -295,7 +303,7 @@
     };
 
     let state = loadState();
-    let currentPromptModalMode = 'image'; // 'image' | 'video'
+    let currentPromptModalMode = 'image';
 
     function loadState() {
       try {
@@ -303,7 +311,6 @@
         return {
           ...defaultState,
           ...saved,
-          // Jangan simpan blob URL sementara yang hangus setelah refresh
           refSlot: { url: '', status: 'idle' },
           imageSlots: Array.from({ length: 5 }, () => ({ url: '', status: 'idle' })),
           videoSlots: Array.from({ length: 5 }, () => ({ url: '', status: 'idle' })),
@@ -340,7 +347,7 @@
       const log = document.getElementById('chatLog');
       const div = document.createElement('div');
       div.className = isUser
-        ? 'p-3 rounded-xl bg-cyan-500/20 border border-cyan-400/30 text-cyan-50 ml-6'
+        ? 'p-3 rounded-xl bg-cyan-500/20 border border-cyan-400/30 text-cyan-50 ml-6 whitespace-pre-line'
         : 'p-3 rounded-xl bg-slate-800/70 border border-slate-700/60 text-slate-200 mr-4 whitespace-pre-line';
       div.textContent = text;
       log.appendChild(div);
@@ -379,8 +386,8 @@
       const grid = document.getElementById('imageGrid');
       const ratioClass = state.ratio === '9:16' ? 'slot-ratio-9-16' : 'slot-ratio-16-9';
       const items = [
-        { idx: 0, label: state.hasUserRef ? 'Referensi' : 'Storyboard', slot: state.refSlot, isRef: true },
-        ...state.imageSlots.map((slot, i) => ({ idx: i + 1, label: `Gambar ${i + 1}`, slot, isRef: false })),
+        { idx: 0, label: state.hasUserRef ? 'Referensi' : 'Storyboard', slot: state.refSlot },
+        ...state.imageSlots.map((slot, i) => ({ idx: i + 1, label: `Gambar ${i + 1}`, slot })),
       ];
 
       grid.innerHTML = items.map(item => `
@@ -512,9 +519,8 @@
       sendToSnapGen(i + 1, 'video', state.videoPrompts[i]);
     };
 
-    // Dengarkan hasil balik dari Tampermonkey
     window.addEventListener('digi:snapgen-result', (e) => {
-      const res = e.detail; // { slot, type: 'image'|'video', url }
+      const res = e.detail;
       if (!res || !res.url) return;
 
       document.getElementById('bridgeDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
@@ -526,7 +532,6 @@
         renderImageGrid();
         showToast(`Gambar slot ${res.slot} diterima dari snapgen.ai!`);
 
-        // Jika "Auto lanjut ke Video" dicentang & semua 5 gambar selesai
         if (document.getElementById('chkAutoVideo').checked && state.imageSlots.every(s => s.status === 'done')) {
           showToast('Semua gambar selesai! Melanjutkan otomatis ke Video...');
           document.getElementById('btnGenVideos').click();
@@ -567,7 +572,6 @@ Balas HANYA dalam format JSON valid tanpa markdown:
           state.imagePrompts = (parsed.images || []).slice(0, 5);
           state.videoPrompts = (parsed.videos || []).slice(0, 5);
         } else {
-          // Fallback lokal bila API Key belum diisi
           state.storyboardPrompt = `Storyboard sheet untuk "${topic}", karakter konsisten, pencahayaan sinematik, rasio ${state.ratio}.`;
           state.imagePrompts = [1, 2, 3, 4, 5].map(n => `Adegan ${n} tentang ${topic}, sinematik, detail tajam, komposisi rasio ${state.ratio}, gaya visual konsisten.`);
           state.videoPrompts = [1, 2, 3, 4, 5].map(n => `Klip 8 detik adegan ${n} tentang ${topic}, gerakan kamera halus, pencahayaan dramatis, rasio ${state.ratio}.`);
@@ -584,7 +588,7 @@ Balas HANYA dalam format JSON valid tanpa markdown:
       }
     }
 
-    // ---------- GABUNGKAN VIDEO DENGAN CROSSFADE (CANVAS + MEDIARECORDER) ----------
+    // ---------- GABUNGKAN VIDEO DENGAN CROSSFADE ----------
     async function mergeVideosWithCrossfade() {
       const validUrls = state.videoSlots.map(s => s.url).filter(Boolean);
       if (validUrls.length < 2) {
@@ -629,7 +633,7 @@ Balas HANYA dalam format JSON valid tanpa markdown:
       try {
         const videos = await Promise.all(validUrls.map(loadVideo));
         recorder.start();
-        const fadeDuration = 0.5; // detik crossfade
+        const fadeDuration = 0.5;
 
         for (let i = 0; i < videos.length; i++) {
           const v = videos[i];
@@ -717,12 +721,79 @@ Balas HANYA dalam format JSON valid tanpa markdown:
       modal.classList.remove('hidden');
     }
 
-    // ---------- EVENT BINDINGS ----------
-    document.getElementById('btnBeritaViral').onclick = (e) => {
-      e.stopPropagation();
-      document.getElementById('menuBeritaViral').classList.toggle('hidden');
+    // ---------- PEMICU IDE KONTEN VIRAL (OTOMATIS BERGANTI SAAT WEB DIBUKA) ----------
+    const IDEA_BANK = [
+      { kategori: 'Konspirasi & Misteri', judul: 'Benarkah Piramida Mesir Bukan Makam?', prompt: 'Misteri fungsi asli Piramida Mesir: teori pembangkit energi kuno vs penjelasan arkeologi modern, gaya dokumenter dramatis.' },
+      { kategori: 'Konspirasi & Misteri', judul: 'Kota Bawah Laut Yonaguni Jepang', prompt: 'Struktur batu raksasa di bawah laut Yonaguni Jepang: buatan peradaban kuno yang hilang atau formasi alam?' },
+      { kategori: 'Konspirasi & Misteri', judul: 'Hilangnya Pesawat di Segitiga Bermuda', prompt: 'Fakta ilmiah dan teori misteri di balik hilangnya kapal dan pesawat di Segitiga Bermuda secara sinematik.' },
+      { kategori: 'Berita & Tren Viral', judul: 'AI Mulai Menggantikan Pekerjaan Harian', prompt: 'Bagaimana AI mengubah cara kerja manusia di tahun 2026: peluang baru, profesi yang tergeser, dan cara bertahan.' },
+      { kategori: 'Berita & Tren Viral', judul: 'Fenomena Cuaca Ekstrem di Dunia', prompt: 'Penjelasan visual penyebab cuaca ekstrem yang makin sering terjadi di berbagai negara dan dampaknya bagi kehidupan.' },
+      { kategori: 'Berita & Tren Viral', judul: 'Rahasia Algoritma Video Pendek', prompt: 'Kenapa satu video bisa langsung viral dalam semalam? Bedah 3 detik pertama, retensi, dan psikologi penonton.' },
+      { kategori: 'Fakta Unik & Sains', judul: 'Apa yang Terjadi Jika Bulan Menghilang?', prompt: 'Simulasi visual 40 detik dampak mengerikan bagi Bumi jika Bulan tiba-tiba menghilang dari orbit.' },
+      { kategori: 'Fakta Unik & Sains', judul: 'Kedalaman Palung Mariana yang Belum Terjamah', prompt: 'Perjalanan turun ke titik terdalam lautan Bumi, Palung Mariana, dan makhluk aneh yang hidup tanpa cahaya.' },
+      { kategori: 'Fakta Unik & Sains', judul: 'Kenapa Waktu Terasa Makin Cepat?', prompt: 'Alasan ilmiah kenapa otak manusia merasa satu tahun terasa makin singkat seiring bertambahnya usia.' },
+      { kategori: 'Sejarah Gelap', judul: 'Perpustakaan Alexandria yang Terbakar', prompt: 'Kisah tragis hancurnya Perpustakaan Alexandria dan rahasia ilmu pengetahuan kuno yang ikut hilang bersamanya.' },
+      { kategori: 'Sejarah Gelap', judul: 'Misteri Naskah Voynich yang Tak Terpecahkan', prompt: 'Buku kuno misterius berisi bahasa dan gambar tumbuhan asing yang hingga kini gagal dipecahkan para ahli.' },
+      { kategori: 'Psikologi & Sosial', judul: 'Trik Psikologi Toko Agar Orang Belanja', prompt: 'Rahasia tata letak, warna, dan harga di toko modern yang diam-diam memengaruhi keputusan belanja tanpa disadari.' }
+    ];
+
+    let currentIdeaBatch = [];
+
+    function getRotatedIdeas() {
+      const lastOffset = parseInt(localStorage.getItem('digi_idea_offset') || '-3', 10);
+      const nextOffset = (lastOffset + 3) % IDEA_BANK.length;
+      localStorage.setItem('digi_idea_offset', String(nextOffset));
+
+      const picked = [];
+      for (let i = 0; i < 3; i++) {
+        picked.push(IDEA_BANK[(nextOffset + i) % IDEA_BANK.length]);
+      }
+      return picked;
+    }
+
+    function renderIdeaOptions() {
+      const container = document.getElementById('ideaOptionsContainer');
+      container.innerHTML = currentIdeaBatch.map((idea, idx) => `
+        <button
+          onclick="selectIdeaToCard1(${idx})"
+          class="w-full text-left p-3.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 hover:border-cyan-400/60 transition group"
+        >
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-200">${idea.kategori}</span>
+            <span class="text-[10px] text-cyan-300 opacity-0 group-hover:opacity-100 transition">Klik → Kartu 1</span>
+          </div>
+          <div class="text-sm font-semibold text-white">${idea.judul}</div>
+          <div class="text-xs text-slate-400 mt-0.5">${idea.prompt}</div>
+        </button>
+      `).join('');
+    }
+
+    window.selectIdeaToCard1 = function (idx) {
+      const idea = currentIdeaBatch[idx];
+      if (!idea) return;
+
+      const input = document.getElementById('masterInput');
+      input.value = idea.prompt;
+      state.masterTopic = idea.prompt;
+      saveState();
+      addChatMessage(`[Ide Terpilih — ${idea.kategori}]\n${idea.prompt}`, true);
+
+      document.getElementById('ideaModal').classList.add('hidden');
+      input.focus();
+      showToast('Ide masuk ke Kartu 1! Klik GENERATE 5 GAMBAR & VIDEO untuk mulai.');
     };
-    window.addEventListener('click', () => document.getElementById('menuBeritaViral').classList.add('hidden'));
+
+    // ---------- EVENT BINDINGS ----------
+    document.getElementById('btnBeritaViral').onclick = () => {
+      renderIdeaOptions();
+      document.getElementById('ideaModal').classList.remove('hidden');
+    };
+    document.getElementById('btnCloseIdeaModal').onclick = () => document.getElementById('ideaModal').classList.add('hidden');
+    document.getElementById('btnCancelIdeaModal').onclick = () => document.getElementById('ideaModal').classList.add('hidden');
+    document.getElementById('btnShuffleIdeas').onclick = () => {
+      currentIdeaBatch = getRotatedIdeas();
+      renderIdeaOptions();
+    };
 
     document.getElementById('ratio916').onclick = () => { state.ratio = '9:16'; saveState(); renderAll(); };
     document.getElementById('ratio169').onclick = () => { state.ratio = '16:9'; saveState(); renderAll(); };
@@ -832,6 +903,7 @@ Balas HANYA dalam format JSON valid tanpa markdown:
     };
 
     // Init
+    currentIdeaBatch = getRotatedIdeas();
     renderAll();
   </script>
 </body>
