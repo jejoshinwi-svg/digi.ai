@@ -1,1830 +1,838 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Digi AI — Master Prompt, Image & Video Studio</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            color-scheme: dark;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digi AI — Studio Gambar & Video 3 Kolom</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#060b19',
+              900: '#0b1224',
+              800: '#121c36',
+              700: '#1b294d',
+            }
+          }
         }
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #050b18;
-            background-image:
-                radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.14), transparent 38%),
-                radial-gradient(circle at 85% 20%, rgba(139, 92, 246, 0.14), transparent 40%),
-                linear-gradient(rgba(34, 211, 238, 0.04) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(34, 211, 238, 0.04) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-        }
-        h1, h2, h3, .font-display {
-            font-family: 'Space Grotesk', sans-serif;
-        }
-        .glass-panel {
-            background: rgba(11, 21, 41, 0.72);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(56, 189, 248, 0.2);
-            box-shadow: 0 12px 35px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-        }
-        .neon-btn {
-            background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 50%, #8b5cf6 100%);
-            box-shadow: 0 0 20px rgba(6, 182, 212, 0.35);
-        }
-        .neon-btn:hover {
-            box-shadow: 0 0 28px rgba(56, 189, 248, 0.55);
-        }
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.4);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(56, 189, 248, 0.3);
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(56, 189, 248, 0.55);
-        }
-    </style>
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at 15% 20%, rgba(34, 211, 238, 0.08), transparent 40%),
+                  radial-gradient(circle at 85% 15%, rgba(139, 92, 246, 0.12), transparent 40%),
+                  #060b19;
+      color: #e2e8f0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .glass {
+      background: rgba(11, 18, 36, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .slot-ratio-9-16 { aspect-ratio: 9 / 16; }
+    .slot-ratio-16-9 { aspect-ratio: 16 / 9; }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
+  </style>
 </head>
-<body class="min-h-screen text-slate-100 antialiased">
+<body class="min-h-screen flex flex-col">
 
-    <div class="mx-auto flex min-h-screen max-w-[1600px] flex-col px-3 py-3 sm:px-5 sm:py-4">
-
-        <!-- Header -->
-        <header class="mb-3 flex flex-col gap-3 rounded-2xl glass-panel px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
-            <div class="flex items-center gap-3">
-                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-cyan-400/40 bg-slate-950/90 shadow-lg shadow-cyan-500/20">
-                    <svg viewBox="0 0 64 64" class="h-10 w-10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Digi AI">
-                        <defs>
-                            <radialGradient id="globeGlow" cx="50%" cy="40%" r="55%">
-                                <stop offset="0%" stop-color="#38bdf8"/>
-                                <stop offset="65%" stop-color="#0284c7"/>
-                                <stop offset="100%" stop-color="#0f172a"/>
-                            </radialGradient>
-                            <linearGradient id="ringGrad" x1="8" y1="52" x2="56" y2="52" gradientUnits="userSpaceOnUse">
-                                <stop offset="0%" stop-color="#f43f5e"/>
-                                <stop offset="28%" stop-color="#f59e0b"/>
-                                <stop offset="55%" stop-color="#22c55e"/>
-                                <stop offset="78%" stop-color="#06b6d4"/>
-                                <stop offset="100%" stop-color="#a855f7"/>
-                            </linearGradient>
-                        </defs>
-                        <ellipse cx="32" cy="52" rx="22" ry="5" stroke="url(#ringGrad)" stroke-width="2.5" opacity="0.95"/>
-                        <ellipse cx="32" cy="52" rx="14" ry="2.6" stroke="#38bdf8" stroke-width="1" opacity="0.7"/>
-                        <circle cx="32" cy="27" r="18" fill="url(#globeGlow)" stroke="#7dd3fc" stroke-width="1.2"/>
-                        <ellipse cx="32" cy="27" rx="9" ry="18" stroke="#bae6fd" stroke-width="0.7" opacity="0.45"/>
-                        <line x1="14" y1="27" x2="50" y2="27" stroke="#bae6fd" stroke-width="0.7" opacity="0.45"/>
-                        <line x1="17" y1="18" x2="47" y2="18" stroke="#bae6fd" stroke-width="0.6" opacity="0.35"/>
-                        <line x1="17" y1="36" x2="47" y2="36" stroke="#bae6fd" stroke-width="0.6" opacity="0.35"/>
-                        <text x="32" y="29.5" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="8.2" letter-spacing="0.4">DIGI.AI</text>
-                    </svg>
-                </div>
-                <div class="min-w-0">
-                    <h1 class="font-display text-lg font-bold tracking-wider text-white sm:text-xl">DIGI AI</h1>
-                    <p class="truncate text-xs text-cyan-200/80">Rancang ide cerita lalu generate prompt gambar &amp; video sekaligus</p>
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-                <div class="flex items-center gap-2 rounded-full border border-cyan-400/25 bg-slate-900/70 px-3 py-1.5">
-                    <label class="relative inline-flex cursor-pointer items-center gap-2">
-                        <input id="toggle-auto-topic" type="checkbox" class="peer sr-only">
-                        <div class="peer h-5 w-9 rounded-full bg-slate-700 after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-all peer-checked:bg-cyan-500 peer-checked:after:translate-x-4"></div>
-                        <span class="whitespace-nowrap text-[11px] font-semibold text-slate-200">Auto 1 Jam</span>
-                    </label>
-                    <span id="auto-timer-display" class="rounded-full bg-slate-950/90 px-2 py-0.5 font-mono text-[11px] font-bold text-cyan-300">60:00</span>
-                    <button id="btn-next-topic" type="button" title="Ganti topik sekarang" class="whitespace-nowrap rounded-full border border-cyan-400/30 bg-cyan-950/60 px-2 py-0.5 text-[11px] font-medium text-cyan-200 transition hover:bg-cyan-400 hover:text-slate-950">
-                        <i data-lucide="skip-forward" class="inline h-3 w-3"></i>
-                    </button>
-                    <button id="btn-manage-topics" type="button" title="Kelola antrean topik" class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-cyan-400/30 bg-cyan-950/60 px-2 py-0.5 text-[11px] font-medium text-cyan-200 transition hover:bg-cyan-400 hover:text-slate-950">
-                        <i data-lucide="list-plus" class="h-3 w-3"></i>
-                        <span>Antrean</span>
-                    </button>
-                </div>
-
-                <button id="btn-reset-chat" type="button" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-slate-900/75 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-cyan-400/50 hover:text-cyan-200">
-                    <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
-                    <span>Reset Proyek</span>
-                </button>
-
-                <button id="btn-copy-all-videos" type="button" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-violet-400/35 bg-violet-950/50 px-3 py-1.5 text-xs font-medium text-violet-100 transition hover:bg-violet-500 hover:text-white">
-                    <i data-lucide="copy-check" class="h-3.5 w-3.5"></i>
-                    <span>Salin Semua Video</span>
-                </button>
-
-                <button id="btn-open-editor" type="button" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-400/40 bg-emerald-950/55 px-3 py-1.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-400 hover:text-slate-950">
-                    <i data-lucide="film" class="h-3.5 w-3.5"></i>
-                    <span>Editor Video</span>
-                </button>
-
-                <button id="btn-share-link" type="button" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-cyan-400/40 bg-cyan-950/55 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-400 hover:text-slate-950">
-                    <i data-lucide="link" class="h-3.5 w-3.5"></i>
-                    <span>digi.ai</span>
-                </button>
-
-                <button id="btn-api-key" type="button" title="Atur Gemini API Key & Model" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-400/40 bg-amber-950/50 px-3 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-400 hover:text-slate-950">
-                    <i data-lucide="key-round" class="h-3.5 w-3.5"></i>
-                    <span>API Key</span>
-                </button>
-            </div>
-        </header>
-
-        <!-- Main 3-Column Grid -->
-        <main class="grid flex-1 grid-cols-1 gap-3 lg:grid-cols-12">
-
-            <!-- KOLOM 1: MASTER PROMPT -->
-            <section class="flex flex-col lg:col-span-4">
-                <div class="mb-2 flex justify-center">
-                    <div class="inline-flex items-center gap-2 rounded-full border border-cyan-400/40 bg-gradient-to-r from-cyan-950/80 to-indigo-950/80 px-4 py-1 text-xs font-bold tracking-wider text-cyan-200 shadow-lg">
-                        <i data-lucide="lightbulb" class="h-3.5 w-3.5 text-cyan-300"></i>
-                        <span>MASTER PROMPT</span>
-                    </div>
-                </div>
-
-                <div class="flex h-[560px] flex-col overflow-hidden rounded-3xl glass-panel lg:h-[calc(100vh-145px)]">
-                    <div class="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
-                        <span class="text-[11px] font-semibold tracking-wider text-slate-300">KOLOM OBROLAN</span>
-                        <span id="ai-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-300">
-                            <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
-                            AI Siap
-                        </span>
-                    </div>
-
-                    <div id="chat-messages" class="flex-1 space-y-3 overflow-y-auto p-3.5 text-sm">
-                        <div class="max-w-[92%] rounded-2xl border border-cyan-400/20 bg-slate-900/80 px-3.5 py-2.5 text-slate-200">
-                            <p class="leading-relaxed">Halo! Ceritakan ide konten, skrip, atau gaya visual yang Anda inginkan.</p>
-                            <p class="mt-2 leading-relaxed text-slate-300">Setelah siap, klik tombol <strong>Generate</strong> di bawah untuk otomatis mengisi prompt <strong>5 gambar</strong> di Kolom 2 dan <strong>5 adegan video</strong> di Kolom 3.</p>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-wrap gap-1.5 border-t border-white/5 px-3 pt-2">
-                        <button type="button" data-episode="1" class="episode-btn rounded-full border border-white/15 bg-slate-900/80 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-200">🎬 Episode 1 (40s)</button>
-                        <button type="button" data-episode="2" class="episode-btn rounded-full border border-white/15 bg-slate-900/80 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-200">🎬 Episode 2 (40s)</button>
-                        <button type="button" data-episode="3" class="episode-btn rounded-full border border-white/15 bg-slate-900/80 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-200">🎬 Episode 3 (40s)</button>
-                        <button type="button" data-episode="4" class="episode-btn rounded-full border border-white/15 bg-slate-900/80 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-200">🎬 Episode 4 (40s)</button>
-                        <button type="button" data-episode="5" class="episode-btn rounded-full border border-white/15 bg-slate-900/80 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-200">🎬 Episode 5 (40s)</button>
-                    </div>
-
-                    <div id="ref-image-preview-wrap" class="mx-3 mt-2 hidden items-center gap-2 rounded-xl border border-cyan-400/30 bg-slate-900/90 p-2">
-                        <img id="ref-image-preview" src="" alt="Preview referensi" class="h-12 w-12 rounded-lg object-cover">
-                        <div class="min-w-0 flex-1">
-                            <p id="ref-image-name" class="truncate text-xs font-medium text-cyan-200">referensi.png</p>
-                            <p class="text-[10px] text-slate-400">Akan dikirim sebagai referensi visual</p>
-                        </div>
-                        <button id="btn-remove-ref-image" type="button" class="rounded-full p-1 text-slate-400 hover:bg-white/10 hover:text-white" title="Hapus gambar">
-                            <i data-lucide="x" class="h-4 w-4"></i>
-                        </button>
-                    </div>
-
-                    <form id="chat-form" class="flex items-center gap-2 p-3">
-                        <input id="ref-image-input" type="file" accept="image/*" class="hidden">
-                        <button id="btn-upload-image" type="button" title="Upload gambar referensi" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-slate-900/85 text-cyan-300 transition hover:border-cyan-400 hover:bg-cyan-950/60">
-                            <i data-lucide="image-plus" class="h-4 w-4"></i>
-                        </button>
-                        <input id="chat-input" type="text" placeholder="Tulis ide cerita atau minta naskah..." class="min-w-0 flex-1 rounded-xl border border-white/15 bg-slate-950/85 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:border-cyan-400 focus:outline-none">
-                        <button type="submit" title="Kirim pesan" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500 text-slate-950 transition hover:bg-cyan-400 active:scale-95">
-                            <i data-lucide="send" class="h-4 w-4"></i>
-                        </button>
-                    </form>
-
-                    <div class="flex items-center justify-between gap-2 border-t border-white/10 bg-slate-950/50 px-3 py-2.5">
-                        <div class="inline-flex rounded-xl border border-white/10 bg-slate-900/90 p-0.5">
-                            <button type="button" data-frame="9:16" class="frame-btn rounded-lg bg-cyan-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 transition">9:16</button>
-                            <button type="button" data-frame="16:9" class="frame-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition hover:text-white">16:9</button>
-                        </div>
-                        <button id="btn-generate" type="button" class="neon-btn inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold tracking-wide text-white transition active:scale-[0.98]">
-                            <i data-lucide="sparkles" class="h-4 w-4"></i>
-                            <span>GENERATE 5 GAMBAR &amp; VIDEO</span>
-                        </button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- KOLOM 2: IMAGE PROMPT -->
-            <section class="flex flex-col lg:col-span-4">
-                <div class="mb-2 flex justify-center">
-                    <div class="inline-flex items-center gap-2 rounded-full border border-violet-400/40 bg-gradient-to-r from-violet-950/80 to-slate-900/80 px-4 py-1 text-xs font-bold tracking-wider text-violet-200 shadow-lg">
-                        <i data-lucide="image" class="h-3.5 w-3.5 text-violet-300"></i>
-                        <span>IMAGE (5 PROMPT)</span>
-                    </div>
-                </div>
-
-                <div class="flex h-[480px] flex-col overflow-hidden rounded-3xl glass-panel lg:h-[calc(100vh-145px)]">
-                    <div class="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
-                        <span class="text-[11px] font-semibold tracking-wider text-slate-300">PROMPT 5 GAMBAR</span>
-                        <button id="btn-copy-image" type="button" class="inline-flex items-center gap-1 rounded-full border border-violet-400/35 bg-violet-950/60 px-2.5 py-1 text-[11px] font-semibold text-violet-200 transition hover:bg-violet-500 hover:text-white">
-                            <i data-lucide="copy" class="h-3 w-3"></i>
-                            <span>Salin</span>
-                        </button>
-                    </div>
-                    <div id="image-prompt-content" class="flex-1 overflow-y-auto whitespace-pre-wrap p-4 text-xs leading-relaxed text-slate-200">
-                        <p class="text-slate-400">Belum ada prompt gambar. Tulis ide di kolom Master Prompt lalu klik <strong>GENERATE</strong> untuk membuat 5 prompt gambar berurutan.</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- KOLOM 3: VIDEO SCENES -->
-            <section class="flex flex-col lg:col-span-4">
-                <div class="mb-2 flex justify-center">
-                    <div class="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-gradient-to-r from-emerald-950/80 to-slate-900/80 px-4 py-1 text-xs font-bold tracking-wider text-emerald-200 shadow-lg">
-                        <i data-lucide="clapperboard" class="h-3.5 w-3.5 text-emerald-300"></i>
-                        <span>VIDEO (5 ADEGAN × 8s)</span>
-                    </div>
-                </div>
-
-                <div class="flex h-[520px] flex-col overflow-hidden rounded-3xl glass-panel lg:h-[calc(100vh-145px)]">
-                    <div class="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
-                        <span class="text-[11px] font-semibold tracking-wider text-slate-300">SKENARIO VIDEO (40 DETIK)</span>
-                        <div class="flex items-center gap-2">
-                            <button id="btn-sync-images" type="button" title="Analisa 5 gambar lalu sinkronkan dengan prompt video" class="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-950/60 px-2.5 py-0.5 text-[10px] font-bold text-amber-200 transition hover:bg-amber-400 hover:text-slate-950 active:scale-95">
-                                <i data-lucide="wand-2" class="h-3 w-3"></i>
-                                <span>Sesuaikan</span>
-                            </button>
-                            <span id="video-frame-badge" class="rounded-full border border-emerald-400/30 bg-emerald-950/60 px-2 py-0.5 text-[10px] font-bold text-emerald-300">9:16</span>
-                        </div>
-                    </div>
-                    <!-- 5 Slot Gambar Referensi untuk Sinkronisasi Prompt Video -->
-                    <div class="border-b border-white/10 bg-slate-950/40 px-3 py-2.5">
-                        <div class="mb-1.5 flex items-center justify-between">
-                            <span class="text-[10px] font-semibold tracking-wider text-slate-300">UPLOAD 5 GAMBAR (OPSIONAL UNTUK SINKRONISASI)</span>
-                            <button id="btn-clear-video-refs" type="button" class="text-[10px] text-rose-300 hover:text-rose-200">Hapus Semua</button>
-                        </div>
-                        <div id="video-ref-slots" class="grid grid-cols-5 gap-1.5"></div>
-                        <input id="video-ref-file-input" type="file" accept="image/*" class="hidden">
-                    </div>
-                    <div id="video-cards-container" class="flex-1 space-y-2.5 overflow-y-auto p-3.5">
-                        <p class="p-1 text-xs text-slate-400">Belum ada adegan video. Klik <strong>GENERATE</strong> setelah Anda berdiskusi di kolom Master Prompt.</p>
-                    </div>
-                </div>
-            </section>
-
-        </main>
+  <!-- ================= HEADER ================= -->
+  <header class="glass sticky top-0 z-50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-violet-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 text-white font-bold text-lg">
+        D
+      </div>
+      <div>
+        <h1 class="text-sm font-bold tracking-wide text-white leading-tight">DIGI AI</h1>
+        <p class="text-[11px] text-slate-400">Rancang ide cerita lalu generate gambar &amp; video sekaligus</p>
+      </div>
     </div>
 
-    <!-- Modal Kelola Antrean Topik -->
-    <div id="topic-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
-        <div class="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-blue-400/35 bg-[#0d1930] shadow-2xl">
-            <div class="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="list-video" class="h-4 w-4 text-blue-300"></i>
-                    <h3 class="text-sm font-bold text-white">Kelola Antrean Topik</h3>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button id="btn-reload-conspiracy" type="button" title="Muat 5 topik viral 3 hari terakhir" class="inline-flex items-center gap-1 rounded-full border border-cyan-400/40 bg-cyan-950/60 px-2.5 py-1 text-[11px] font-semibold text-cyan-200 transition hover:bg-cyan-400 hover:text-slate-950 active:scale-95">
-                        <i data-lucide="refresh-cw" class="h-3 w-3"></i>
-                        <span>Viral 3 Hari</span>
-                    </button>
-                    <button id="btn-close-modal" type="button" class="rounded-full p-1 text-slate-400 transition hover:bg-white/10 hover:text-white">
-                        <i data-lucide="x" class="h-4 w-4"></i>
-                    </button>
-                </div>
-            </div>
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <!-- Status Bridge Tampermonkey -->
+      <span id="bridgeStatus" class="px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-600/60 text-slate-300 flex items-center gap-1.5" title="Status jembatan ke Tampermonkey & snapgen.ai">
+        <span class="w-2 h-2 rounded-full bg-amber-400" id="bridgeDot"></span>
+        <span>Bridge Siap</span>
+      </span>
 
-            <div class="border-b border-white/10 p-4">
-                <form id="add-topic-form" class="flex gap-2">
-                    <input id="new-topic-input" type="text" placeholder="Tambah topik baru (mis. Misteri kota tua, Tips hemat)..." class="min-w-0 flex-1 rounded-full border border-blue-400/30 bg-slate-950/80 px-4 py-2 text-xs text-white placeholder-slate-400 focus:border-cyan-400 focus:outline-none">
-                    <button type="submit" class="inline-flex shrink-0 items-center gap-1 rounded-full bg-blue-400 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-cyan-300">
-                        <i data-lucide="plus" class="h-3.5 w-3.5"></i>
-                        <span>Tambah</span>
-                    </button>
-                </form>
-                <p id="active-topic-label" class="mt-2.5 text-[11px] text-slate-400">Klik angka topik untuk memasukkannya langsung ke kolom Master Prompt.</p>
-            </div>
+      <button id="btnReset" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-600/50 text-slate-200 transition">
+        Reset Proyek
+      </button>
 
-            <div id="topic-list" class="flex-1 space-y-2 overflow-y-auto p-4"></div>
+      <!-- Dropdown Berita Viral -->
+      <div class="relative z-50">
+        <button id="btnBeritaViral" class="px-3 py-1.5 rounded-lg bg-violet-600/25 hover:bg-violet-600/40 border border-violet-500/40 text-violet-200 flex items-center gap-1.5 transition">
+          <span>Berita Viral</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div id="menuBeritaViral" class="hidden absolute right-0 mt-1.5 w-52 glass rounded-xl shadow-2xl border border-slate-600/60 overflow-hidden z-[999]">
+          <a href="https://trends.google.co.id/trending?geo=ID" target="_blank" class="block px-3.5 py-2 hover:bg-slate-700/70 text-slate-200">Google Trends Indonesia</a>
+          <a href="https://news.detik.com/indeks" target="_blank" class="block px-3.5 py-2 hover:bg-slate-700/70 text-slate-200">Detik News Terpopuler</a>
+          <a href="https://www.tribunnews.com/populer" target="_blank" class="block px-3.5 py-2 hover:bg-slate-700/70 text-slate-200">Tribunnews Populer</a>
+          <a href="https://www.kompas.com/tren" target="_blank" class="block px-3.5 py-2 hover:bg-slate-700/70 text-slate-200">Kompas Tren</a>
         </div>
-    </div>
+      </div>
 
-    <!-- Modal Pengaturan Gemini API Key & Model -->
-    <div id="api-key-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
-        <div class="w-full max-w-md overflow-hidden rounded-3xl border border-amber-400/35 bg-[#0d1930] shadow-2xl">
-            <div class="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="key-round" class="h-4 w-4 text-amber-300"></i>
-                    <h3 class="text-sm font-bold text-white">Pengaturan Gemini API Key</h3>
-                </div>
-                <button id="btn-close-api-modal" type="button" class="rounded-full p-1 text-slate-400 transition hover:bg-white/10 hover:text-white">
-                    <i data-lucide="x" class="h-4 w-4"></i>
-                </button>
-            </div>
-            <div class="space-y-3 p-5">
-                <p class="text-xs leading-relaxed text-slate-300">
-                    Saat dijalankan di <strong>GitHub Pages</strong>, tempelkan API Key Anda di sini. Key hanya disimpan di browser Anda (<code>localStorage</code>) dan <strong>tidak pernah</strong> ikut ter-upload ke GitHub.
-                </p>
-                <div class="space-y-1">
-                    <label for="api-key-input" class="text-[11px] font-semibold text-slate-300">API Key</label>
-                    <input id="api-key-input" type="password" placeholder="Tempel API Key (contoh: AIzaSy...)" class="w-full rounded-xl border border-amber-400/30 bg-slate-950/85 px-3.5 py-2.5 text-xs text-white placeholder-slate-400 focus:border-amber-400 focus:outline-none">
-                </div>
-                <div class="space-y-1">
-                    <label for="api-model-input" class="text-[11px] font-semibold text-slate-300">Model Gemini</label>
-                    <input id="api-model-input" type="text" placeholder="gemini-3-flash-preview" class="w-full rounded-xl border border-white/15 bg-slate-950/85 px-3.5 py-2 text-xs text-white placeholder-slate-400 focus:border-cyan-400 focus:outline-none">
-                    <p class="text-[10px] text-slate-400">Ubah nama model jika versi preview berganti di kemudian hari.</p>
-                </div>
-                <div class="flex items-center justify-between gap-2 pt-1">
-                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-medium text-cyan-300 underline hover:text-cyan-200">Ambil API Key gratis →</a>
-                    <div class="flex items-center gap-2">
-                        <button id="btn-clear-api-key" type="button" class="rounded-full border border-rose-400/35 bg-rose-950/50 px-3 py-1.5 text-xs font-medium text-rose-200 transition hover:bg-rose-500 hover:text-white">Hapus</button>
-                        <button id="btn-save-api-key" type="button" class="rounded-full bg-amber-400 px-4 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-amber-300">Simpan</button>
-                    </div>
-                </div>
-            </div>
+      <button id="btnApiKey" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 transition">
+        API Key
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= MAIN 3 COLUMNS ================= -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 max-w-[1600px] w-full mx-auto">
+
+    <!-- ========== KOLOM 1: MASTER PROMPT ========== -->
+    <section class="lg:col-span-4 glass rounded-2xl flex flex-col overflow-hidden min-h-[620px]">
+      <div class="px-4 py-2.5 border-b border-slate-700/60 flex items-center justify-between bg-slate-900/40">
+        <span class="text-xs font-semibold tracking-wider text-cyan-300">1. MASTER PROMPT</span>
+        <span id="aiStatus" class="text-[11px] text-emerald-400 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span> AI Siap
+        </span>
+      </div>
+
+      <!-- Area Obrolan -->
+      <div id="chatLog" class="flex-1 p-4 space-y-3 overflow-y-auto text-sm">
+        <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700/60 text-slate-200 leading-relaxed">
+          Halo! Ceritakan ide konten, skrip, atau gaya visual yang Anda inginkan.
+          <br><br>
+          Setelah siap, klik tombol <strong>GENERATE 5 GAMBAR &amp; VIDEO</strong> di bawah untuk otomatis mengisi prompt di Kolom 2 dan Kolom 3.
         </div>
-    </div>
+      </div>
 
-    <!-- Modal Editor Video Sederhana Bawaan Browser -->
-    <div id="video-editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 p-3 backdrop-blur-sm sm:p-5">
-        <div class="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-emerald-400/35 bg-[#0b1528] shadow-2xl">
-            <div class="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="film" class="h-4 w-4 text-emerald-300"></i>
-                    <h3 class="text-sm font-bold text-white">Editor Video Mini (Bawaan Browser)</h3>
-                    <span id="editor-ratio-badge" class="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">9:16</span>
-                </div>
-                <button id="btn-close-editor" type="button" class="rounded-full p-1 text-slate-400 transition hover:bg-white/10 hover:text-white">
-                    <i data-lucide="x" class="h-4 w-4"></i>
-                </button>
-            </div>
+      <!-- Pilihan Episode Cepat -->
+      <div class="px-4 pb-2 flex flex-wrap gap-1.5">
+        <button data-ep="1" class="ep-pill px-2.5 py-1 rounded-full text-[11px] bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-300 transition">Episode 1 (40s)</button>
+        <button data-ep="2" class="ep-pill px-2.5 py-1 rounded-full text-[11px] bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-300 transition">Episode 2 (40s)</button>
+        <button data-ep="3" class="ep-pill px-2.5 py-1 rounded-full text-[11px] bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-300 transition">Episode 3 (40s)</button>
+        <button data-ep="4" class="ep-pill px-2.5 py-1 rounded-full text-[11px] bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-300 transition">Episode 4 (40s)</button>
+        <button data-ep="5" class="ep-pill px-2.5 py-1 rounded-full text-[11px] bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-300 transition">Episode 5 (40s)</button>
+      </div>
 
-            <div class="grid flex-1 grid-cols-1 gap-4 overflow-y-auto p-4 md:grid-cols-12">
-                <!-- Kolom Pratinjau Canvas -->
-                <div class="flex flex-col items-center gap-3 md:col-span-5">
-                    <div class="flex w-full items-center justify-center rounded-2xl border border-white/10 bg-slate-950/90 p-2">
-                        <canvas id="editor-canvas" class="max-h-[380px] w-auto rounded-xl bg-black"></canvas>
-                    </div>
-                    <div class="flex w-full flex-wrap items-center justify-center gap-2">
-                        <button id="btn-editor-play" type="button" class="inline-flex items-center gap-1.5 rounded-full bg-cyan-500 px-4 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-cyan-400">
-                            <i data-lucide="play" class="h-3.5 w-3.5"></i>
-                            <span>Putar Pratinjau</span>
-                        </button>
-                        <button id="btn-editor-export" type="button" class="inline-flex items-center gap-1.5 rounded-full bg-emerald-400 px-4 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-emerald-300">
-                            <i data-lucide="download" class="h-3.5 w-3.5"></i>
-                            <span>Export .WEBM</span>
-                        </button>
-                    </div>
-                    <p id="editor-status" class="text-center text-[11px] text-slate-400">Tambahkan gambar atau video untuk mulai merangkai klip.</p>
-                </div>
-
-                <!-- Kolom Timeline Klip & Subtitle -->
-                <div class="flex flex-col gap-3 md:col-span-7">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-semibold text-slate-200">Daftar Klip / Adegan</span>
-                        <div class="flex items-center gap-2">
-                            <input id="editor-file-input" type="file" accept="image/*,video/*" multiple class="hidden">
-                            <button id="btn-editor-add-files" type="button" class="inline-flex items-center gap-1 rounded-full border border-cyan-400/40 bg-cyan-950/60 px-3 py-1.5 text-[11px] font-semibold text-cyan-200 transition hover:bg-cyan-400 hover:text-slate-950">
-                                <i data-lucide="upload" class="h-3.5 w-3.5"></i>
-                                <span>+ Tambah Gambar / Video</span>
-                            </button>
-                            <button id="btn-editor-clear" type="button" class="rounded-full border border-rose-400/35 bg-rose-950/40 px-2.5 py-1.5 text-[11px] font-medium text-rose-200 transition hover:bg-rose-500 hover:text-white">Kosongkan</button>
-                        </div>
-                    </div>
-
-                    <div id="editor-clips-list" class="max-h-[340px] flex-1 space-y-2 overflow-y-auto pr-1">
-                        <p class="rounded-xl border border-dashed border-white/15 bg-slate-900/50 p-4 text-center text-xs text-slate-400">Belum ada klip. Klik <strong>+ Tambah Gambar / Video</strong> untuk memasukkan media (bisa pilih banyak sekaligus).</p>
-                    </div>
-                </div>
-            </div>
+      <!-- Input Prompt & Upload Ref -->
+      <div class="p-3 border-t border-slate-700/60 bg-slate-900/40 space-y-2.5">
+        <div class="flex items-center gap-2">
+          <label class="cursor-pointer shrink-0 p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-300" title="Upload Gambar Referensi (muncul di Kolom 2)">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <input type="file" id="masterRefUpload" accept="image/*" class="hidden" />
+          </label>
+          <input id="masterInput" type="text" placeholder="Tulis ide cerita atau minta naskah..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-800/80 border border-slate-600/60 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400" />
+          <button id="btnChatSend" class="shrink-0 p-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition" title="Kirim pesan ke obrolan">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+          </button>
         </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Ratio Toggle -->
+          <div class="flex rounded-xl overflow-hidden border border-slate-600/60 bg-slate-900 shrink-0 text-xs font-semibold">
+            <button id="ratio916" class="px-2.5 py-2 bg-cyan-500 text-slate-950 transition">9:16</button>
+            <button id="ratio169" class="px-2.5 py-2 text-slate-300 hover:bg-slate-800 transition">16:9</button>
+          </div>
+          <button id="btnMasterGenerate" class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 hover:opacity-95 text-slate-950 font-bold text-xs tracking-wide shadow-lg shadow-violet-500/20 transition">
+            GENERATE 5 GAMBAR &amp; VIDEO
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== KOLOM 2: IMAGE (STORYBOARD + 5 GAMBAR) ========== -->
+    <section class="lg:col-span-4 glass rounded-2xl flex flex-col overflow-hidden min-h-[620px]">
+      <div class="px-4 py-2.5 border-b border-slate-700/60 flex items-center justify-between bg-slate-900/40">
+        <span class="text-xs font-semibold tracking-wider text-violet-300">2. IMAGE (5 PROMPT)</span>
+        <button id="btnCopyAllImgPrompts" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-slate-200 transition">
+          Salin Semua
+        </button>
+      </div>
+
+      <!-- Grid 2x3: Storyboard/Ref + Gambar 1..5 -->
+      <div id="imageGrid" class="flex-1 p-3 grid grid-cols-3 gap-2.5 content-start overflow-y-auto">
+        <!-- Slot di-render oleh JS -->
+      </div>
+
+      <!-- Footer Kolom 2 -->
+      <div class="p-3 border-t border-slate-700/60 bg-slate-900/40 flex flex-wrap items-center justify-between gap-2">
+        <button id="btnOpenImgPrompt" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-slate-200 transition">
+          Prompt
+        </button>
+
+        <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none">
+          <input type="checkbox" id="chkAutoVideo" class="rounded border-slate-600 bg-slate-800 text-cyan-400 focus:ring-0" />
+          <span>Auto lanjut ke Video</span>
+        </label>
+
+        <button id="btnGenImages" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 hover:opacity-95 text-white font-bold text-xs shadow-lg shadow-cyan-500/20 transition">
+          Generate
+        </button>
+      </div>
+    </section>
+
+    <!-- ========== KOLOM 3: VIDEO (5 ADEGAN + VIDEO FULL) ========== -->
+    <section class="lg:col-span-4 glass rounded-2xl flex flex-col overflow-hidden min-h-[620px]">
+      <div class="px-4 py-2.5 border-b border-slate-700/60 flex items-center justify-between bg-slate-900/40">
+        <span class="text-xs font-semibold tracking-wider text-emerald-300">3. VIDEO (5 ADEGAN × 8s)</span>
+        <div class="flex items-center gap-1.5">
+          <button id="btnSesuaikan" class="text-[11px] px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 transition">Sesuaikan</button>
+          <span id="activeRatioBadge" class="text-[11px] px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">9:16</span>
+        </div>
+      </div>
+
+      <!-- Body: 5 Slot Video di kiri + Video Full di kanan -->
+      <div class="flex-1 p-3 grid grid-cols-12 gap-3 overflow-y-auto">
+        <!-- List 5 Video -->
+        <div class="col-span-5 flex flex-col gap-2">
+          <div id="videoSlots" class="flex flex-col gap-2">
+            <!-- Slot Video 1..5 di-render oleh JS -->
+          </div>
+          <div class="grid grid-cols-1 gap-1.5 pt-1">
+            <button id="btnGenVideos" class="py-1.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/40 text-emerald-200 text-xs font-semibold transition">
+              Generate
+            </button>
+            <button id="btnOpenVidPrompt" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-xs font-semibold transition">
+              Prompt
+            </button>
+            <button id="btnGabungkan" class="py-1.5 rounded-lg bg-violet-600/35 hover:bg-violet-600/50 border border-violet-400/50 text-violet-100 text-xs font-semibold transition">
+              Gabungkan
+            </button>
+          </div>
+        </div>
+
+        <!-- Pratinjau Video Full -->
+        <div class="col-span-7 flex flex-col">
+          <div class="flex-1 rounded-xl bg-slate-900/80 border border-slate-700/70 flex flex-col items-center justify-center relative overflow-hidden p-2">
+            <span class="absolute top-2 left-2 z-10 text-[10px] px-2 py-0.5 rounded bg-black/60 text-slate-200 font-semibold">Video full</span>
+            <video id="fullVideoPreview" controls class="w-full h-full max-h-[380px] object-contain rounded-lg hidden"></video>
+            <div id="fullVideoPlaceholder" class="text-center text-slate-500 text-xs p-4">
+              Belum ada video gabungan.<br>Klik <strong>Gabungkan</strong> setelah slot video terisi.
+            </div>
+          </div>
+
+          <!-- Progress Crossfade -->
+          <div class="mt-2 space-y-1">
+            <div class="flex justify-between text-[10px] text-slate-400">
+              <span>Transisi: Crossfade Smooth (0.5s)</span>
+              <span id="mergeProgressText">0%</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div id="mergeProgressBar" class="h-full w-0 bg-gradient-to-r from-cyan-400 to-violet-500 transition-all duration-200"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Download -->
+      <div class="p-3 border-t border-slate-700/60 bg-slate-900/40">
+        <button id="btnDownloadFull" disabled class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs tracking-wide transition">
+          DOWNLOAD VIDEO (.webm)
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= MODAL POPUP EDIT PROMPT ================= -->
+  <div id="promptModal" class="hidden fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass w-full max-w-2xl rounded-2xl border border-slate-600/70 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-5 py-3 border-b border-slate-700/70 flex items-center justify-between">
+        <h2 id="promptModalTitle" class="text-sm font-bold text-white">Edit Prompt</h2>
+        <button id="btnClosePromptModal" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div id="promptModalBody" class="p-5 overflow-y-auto space-y-3"></div>
+      <div class="px-5 py-3 border-t border-slate-700/70 flex justify-end gap-2 bg-slate-900/50">
+        <button id="btnCopyModalPrompts" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs text-slate-200">Salin Semua</button>
+        <button id="btnSavePromptModal" class="px-4 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-xs font-bold text-slate-950">Simpan Perubahan</button>
+      </div>
     </div>
+  </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-full border border-cyan-400/40 bg-slate-950/95 px-4 py-2 text-xs font-semibold text-cyan-200 opacity-0 shadow-2xl transition-all duration-300"></div>
+  <!-- ================= MODAL API KEY GEMINI ================= -->
+  <div id="apiModal" class="hidden fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass w-full max-w-md rounded-2xl border border-slate-600/70 shadow-2xl overflow-hidden">
+      <div class="px-5 py-3 border-b border-slate-700/70 flex items-center justify-between">
+        <h2 class="text-sm font-bold text-white">Pengaturan API Key</h2>
+        <button id="btnCloseApiModal" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 mb-1 font-semibold">Gemini API Key (untuk Kolom 1)</label>
+          <input id="inputGeminiKey" type="password" placeholder="AIza..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white focus:outline-none focus:border-cyan-400" />
+          <p class="text-[11px] text-slate-400 mt-1">Jika dikosongkan, tombol Generate tetap berjalan memakai template lokal agar UI bisa langsung diuji.</p>
+        </div>
+      </div>
+      <div class="px-5 py-3 border-t border-slate-700/70 flex justify-end gap-2 bg-slate-900/50">
+        <button id="btnSaveApiKey" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950">Simpan</button>
+      </div>
+    </div>
+  </div>
 
-    <script>
-        lucide.createIcons();
+  <!-- ================= TOAST ================= -->
+  <div id="toast" class="fixed bottom-4 right-4 z-[200] hidden px-4 py-2.5 rounded-xl glass border border-cyan-400/50 text-xs text-cyan-100 shadow-xl"></div>
 
-        // Konstanta penyimpanan & konfigurasi default
-        const DEFAULT_MODEL = 'gemini-3-flash-preview';
-        const STORAGE_KEYS = {
-            apiKey: 'digi_ai_gemini_key',
-            model: 'digi_ai_gemini_model',
-            seenTopics: 'digi_ai_seen_topics',
-            topicQueue: 'digi_ai_topic_queue',
-            project: 'digi_ai_project_state'
+  <!-- ================= SCRIPT ================= -->
+  <script>
+    // ---------- STATE ----------
+    const defaultState = {
+      ratio: '9:16',
+      geminiKey: '',
+      masterTopic: '',
+      storyboardPrompt: '',
+      hasUserRef: false,
+      imagePrompts: ['', '', '', '', ''],
+      videoPrompts: ['', '', '', '', ''],
+      // slots: { url, status: 'idle'|'loading'|'done'|'error' }
+      refSlot: { url: '', status: 'idle' },
+      imageSlots: Array.from({ length: 5 }, () => ({ url: '', status: 'idle' })),
+      videoSlots: Array.from({ length: 5 }, () => ({ url: '', status: 'idle' })),
+      fullVideoUrl: '',
+    };
+
+    let state = loadState();
+    let currentPromptModalMode = 'image'; // 'image' | 'video'
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('digi_ai_v2_state') || '{}');
+        return {
+          ...defaultState,
+          ...saved,
+          // Jangan simpan blob URL sementara yang hangus setelah refresh
+          refSlot: { url: '', status: 'idle' },
+          imageSlots: Array.from({ length: 5 }, () => ({ url: '', status: 'idle' })),
+          videoSlots: Array.from({ length: 5 }, () => ({ url: '', status: 'idle' })),
+          fullVideoUrl: '',
         };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
 
-        const chatMessagesEl = document.getElementById('chat-messages');
-        const chatFormEl = document.getElementById('chat-form');
-        const chatInputEl = document.getElementById('chat-input');
-        const refImageInputEl = document.getElementById('ref-image-input');
-        const btnUploadImageEl = document.getElementById('btn-upload-image');
-        const refImagePreviewWrapEl = document.getElementById('ref-image-preview-wrap');
-        const refImagePreviewEl = document.getElementById('ref-image-preview');
-        const refImageNameEl = document.getElementById('ref-image-name');
-        const btnRemoveRefImageEl = document.getElementById('btn-remove-ref-image');
-        const btnGenerateEl = document.getElementById('btn-generate');
-        const imagePromptContentEl = document.getElementById('image-prompt-content');
-        const btnCopyImageEl = document.getElementById('btn-copy-image');
-        const videoCardsContainerEl = document.getElementById('video-cards-container');
-        const btnCopyAllVideosEl = document.getElementById('btn-copy-all-videos');
-        const btnResetChatEl = document.getElementById('btn-reset-chat');
-        const btnShareLinkEl = document.getElementById('btn-share-link');
-        const videoFrameBadgeEl = document.getElementById('video-frame-badge');
-        const btnSyncImagesEl = document.getElementById('btn-sync-images');
-        const btnClearVideoRefsEl = document.getElementById('btn-clear-video-refs');
-        const videoRefSlotsEl = document.getElementById('video-ref-slots');
-        const videoRefFileInputEl = document.getElementById('video-ref-file-input');
-        const aiStatusBadgeEl = document.getElementById('ai-status-badge');
+    function saveState() {
+      const toSave = {
+        ratio: state.ratio,
+        geminiKey: state.geminiKey,
+        masterTopic: state.masterTopic,
+        storyboardPrompt: state.storyboardPrompt,
+        hasUserRef: state.hasUserRef,
+        imagePrompts: state.imagePrompts,
+        videoPrompts: state.videoPrompts,
+      };
+      localStorage.setItem('digi_ai_v2_state', JSON.stringify(toSave));
+    }
 
-        // 5 Slot Gambar Referensi di Kolom Video
-        const videoRefImages = [null, null, null, null, null]; // { base64, mimeType, dataUrl, name }
-        let activeVideoRefSlot = -1;
+    // ---------- HELPERS ----------
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
 
-        // State utama aplikasi
-        let apiKey = localStorage.getItem(STORAGE_KEYS.apiKey) || '';
-        let geminiModel = localStorage.getItem(STORAGE_KEYS.model) || DEFAULT_MODEL;
-        let selectedFrame = '9:16';
-        let pendingRefImage = null; // { base64, mimeType, dataUrl, name }
-        let chatHistory = [];
-        let lastVideoScenes = [];
-        let lastImagePromptText = '';
-        let firstGeneratedBubbleEl = null;
-        let autoIntervalId = null;
-        let autoSecondsLeft = 3600;
-        let toastTimer = null;
+    function addChatMessage(text, isUser = false) {
+      const log = document.getElementById('chatLog');
+      const div = document.createElement('div');
+      div.className = isUser
+        ? 'p-3 rounded-xl bg-cyan-500/20 border border-cyan-400/30 text-cyan-50 ml-6'
+        : 'p-3 rounded-xl bg-slate-800/70 border border-slate-700/60 text-slate-200 mr-4 whitespace-pre-line';
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
 
-        function showToast(msg) {
-            toastEl.textContent = msg;
-            toastEl.classList.remove('opacity-0', 'translate-y-4');
-            toastEl.classList.add('opacity-100', 'translate-y-0');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toastEl.classList.remove('opacity-100', 'translate-y-0');
-                toastEl.classList.add('opacity-0', 'translate-y-4');
-            }, 2600);
+    function statusBadge(status) {
+      if (status === 'loading') return '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/30 text-amber-200">Proses</span>';
+      if (status === 'done') return '<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/30 text-emerald-200">✓</span>';
+      if (status === 'error') return '<span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-200">Gagal</span>';
+      return '';
+    }
+
+    function downloadUrl(url, filename) {
+      if (!url) return showToast('Belum ada file untuk diunduh.');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.target = '_blank';
+      a.click();
+    }
+
+    // ---------- RENDER UI ----------
+    function renderRatio() {
+      const is916 = state.ratio === '9:16';
+      document.getElementById('ratio916').className = is916
+        ? 'px-2.5 py-2 bg-cyan-500 text-slate-950 transition'
+        : 'px-2.5 py-2 text-slate-300 hover:bg-slate-800 transition';
+      document.getElementById('ratio169').className = !is916
+        ? 'px-2.5 py-2 bg-cyan-500 text-slate-950 transition'
+        : 'px-2.5 py-2 text-slate-300 hover:bg-slate-800 transition';
+      document.getElementById('activeRatioBadge').textContent = state.ratio;
+    }
+
+    function renderImageGrid() {
+      const grid = document.getElementById('imageGrid');
+      const ratioClass = state.ratio === '9:16' ? 'slot-ratio-9-16' : 'slot-ratio-16-9';
+      const items = [
+        { idx: 0, label: state.hasUserRef ? 'Referensi' : 'Storyboard', slot: state.refSlot, isRef: true },
+        ...state.imageSlots.map((slot, i) => ({ idx: i + 1, label: `Gambar ${i + 1}`, slot, isRef: false })),
+      ];
+
+      grid.innerHTML = items.map(item => `
+        <div class="rounded-xl bg-slate-900/70 border border-slate-700/70 overflow-hidden flex flex-col">
+          <div class="${ratioClass} relative bg-slate-800/80 flex items-center justify-center overflow-hidden">
+            ${item.slot.url
+              ? `<img src="${item.slot.url}" alt="${item.label}" class="w-full h-full object-cover" />`
+              : `<span class="text-[10px] text-slate-400 text-center px-1">${item.label}</span>`}
+            <div class="absolute top-1 right-1">${statusBadge(item.slot.status)}</div>
+          </div>
+          <div class="px-1.5 py-1 flex items-center justify-between gap-1 bg-slate-900/90 text-[10px]">
+            <span class="truncate text-slate-300 font-medium">${item.label}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <label class="cursor-pointer hover:text-cyan-300 text-slate-400" title="Upload">
+                ↑
+                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, ${item.idx})" />
+              </label>
+              <button class="hover:text-emerald-300 text-slate-400" title="Download" onclick="downloadImageSlot(${item.idx})">↓</button>
+              <button class="hover:text-violet-300 text-slate-400" title="Regenerate via SnapGen Bridge" onclick="dispatchSingleImage(${item.idx})">↻</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderVideoSlots() {
+      const container = document.getElementById('videoSlots');
+      container.innerHTML = state.videoSlots.map((slot, i) => `
+        <div class="p-1.5 rounded-xl bg-slate-900/75 border border-slate-700/70 flex items-center gap-2">
+          <div class="w-11 h-14 rounded-lg bg-slate-800 overflow-hidden flex items-center justify-center shrink-0 relative">
+            ${slot.url
+              ? `<video src="${slot.url}" class="w-full h-full object-cover" muted></video>`
+              : `<span class="text-[9px] text-slate-500">V${i + 1}</span>`}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-200">Video ${i + 1}</span>
+              ${statusBadge(slot.status)}
+            </div>
+            <div class="flex items-center gap-2 mt-1 text-[11px] text-slate-400">
+              <button class="hover:text-white" title="Putar di Video full" onclick="previewSingleVideo(${i})">▶</button>
+              <label class="cursor-pointer hover:text-cyan-300" title="Upload">
+                ↑
+                <input type="file" accept="video/*" class="hidden" onchange="handleVideoUpload(event, ${i})" />
+              </label>
+              <button class="hover:text-emerald-300" title="Download" onclick="downloadVideoSlot(${i})">↓</button>
+              <button class="hover:text-violet-300" title="Regenerate" onclick="dispatchSingleVideo(${i})">↻</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderRatio();
+      renderImageGrid();
+      renderVideoSlots();
+    }
+
+    // ---------- UPLOAD / DOWNLOAD ----------
+    window.handleImageUpload = function (e, idx) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      if (idx === 0) {
+        state.refSlot = { url, status: 'done' };
+        state.hasUserRef = true;
+      } else {
+        state.imageSlots[idx - 1] = { url, status: 'done' };
+      }
+      renderImageGrid();
+      showToast(`${idx === 0 ? 'Referensi' : 'Gambar ' + idx} berhasil diunggah.`);
+    };
+
+    window.downloadImageSlot = function (idx) {
+      const url = idx === 0 ? state.refSlot.url : state.imageSlots[idx - 1].url;
+      downloadUrl(url, idx === 0 ? 'digi-ref.png' : `digi-gambar-${idx}.png`);
+    };
+
+    window.handleVideoUpload = function (e, idx) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      state.videoSlots[idx] = { url, status: 'done' };
+      renderVideoSlots();
+      showToast(`Video ${idx + 1} berhasil diunggah.`);
+    };
+
+    window.downloadVideoSlot = function (idx) {
+      downloadUrl(state.videoSlots[idx].url, `digi-video-${idx + 1}.mp4`);
+    };
+
+    window.previewSingleVideo = function (idx) {
+      const url = state.videoSlots[idx].url;
+      if (!url) return showToast(`Video ${idx + 1} belum tersedia.`);
+      const player = document.getElementById('fullVideoPreview');
+      player.src = url;
+      player.classList.remove('hidden');
+      document.getElementById('fullVideoPlaceholder').classList.add('hidden');
+      player.play();
+    };
+
+    // ---------- TAMPERMONKEY BRIDGE HOOKS ----------
+    function sendToSnapGen(slot, type, prompt) {
+      if (!prompt || !prompt.trim()) {
+        showToast(`Prompt ${type} slot ${slot} masih kosong.`);
+        return;
+      }
+      const payload = { slot, type, prompt: prompt.trim(), ratio: state.ratio };
+      window.dispatchEvent(new CustomEvent('digi:send-to-snapgen', { detail: payload }));
+      showToast(`Mengirim ${type} slot ${slot} ke SnapGen Bridge...`);
+    }
+
+    window.dispatchSingleImage = function (idx) {
+      if (idx === 0) {
+        state.refSlot.status = 'loading';
+        renderImageGrid();
+        sendToSnapGen(0, 'image', state.storyboardPrompt || state.imagePrompts[0]);
+      } else {
+        state.imageSlots[idx - 1].status = 'loading';
+        renderImageGrid();
+        sendToSnapGen(idx, 'image', state.imagePrompts[idx - 1]);
+      }
+    };
+
+    window.dispatchSingleVideo = function (i) {
+      state.videoSlots[i].status = 'loading';
+      renderVideoSlots();
+      sendToSnapGen(i + 1, 'video', state.videoPrompts[i]);
+    };
+
+    // Dengarkan hasil balik dari Tampermonkey
+    window.addEventListener('digi:snapgen-result', (e) => {
+      const res = e.detail; // { slot, type: 'image'|'video', url }
+      if (!res || !res.url) return;
+
+      document.getElementById('bridgeDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+      document.querySelector('#bridgeStatus span:last-child').textContent = 'Bridge Aktif';
+
+      if (res.type === 'image') {
+        if (res.slot === 0) state.refSlot = { url: res.url, status: 'done' };
+        else if (res.slot >= 1 && res.slot <= 5) state.imageSlots[res.slot - 1] = { url: res.url, status: 'done' };
+        renderImageGrid();
+        showToast(`Gambar slot ${res.slot} diterima dari snapgen.ai!`);
+
+        // Jika "Auto lanjut ke Video" dicentang & semua 5 gambar selesai
+        if (document.getElementById('chkAutoVideo').checked && state.imageSlots.every(s => s.status === 'done')) {
+          showToast('Semua gambar selesai! Melanjutkan otomatis ke Video...');
+          document.getElementById('btnGenVideos').click();
+        }
+      } else if (res.type === 'video') {
+        if (res.slot >= 1 && res.slot <= 5) {
+          state.videoSlots[res.slot - 1] = { url: res.url, status: 'done' };
+          renderVideoSlots();
+          showToast(`Video ${res.slot} diterima dari snapgen.ai!`);
+        }
+      }
+    });
+
+    // ---------- GENERATE PROMPT (KOLOM 1) ----------
+    async function generatePackagePrompts(topic) {
+      const aiStatus = document.getElementById('aiStatus');
+      aiStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Menyusun...';
+
+      try {
+        if (state.geminiKey) {
+          const promptText = `Buatkan konsep video pendek rasio ${state.ratio} durasi 40 detik (5 adegan x 8 detik) tentang topik: "${topic}".
+Balas HANYA dalam format JSON valid tanpa markdown:
+{
+  "storyboard": "prompt visual karakter dan nuansa utama",
+  "images": ["prompt gambar 1", "prompt gambar 2", "prompt gambar 3", "prompt gambar 4", "prompt gambar 5"],
+  "videos": ["prompt video 1 (8s)", "prompt video 2 (8s)", "prompt video 3 (8s)", "prompt video 4 (8s)", "prompt video 5 (8s)"]
+}`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] }),
+          });
+          const data = await res.json();
+          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const clean = raw.replace(/```json|```/g, '').trim();
+          const parsed = JSON.parse(clean);
+          state.storyboardPrompt = parsed.storyboard || '';
+          state.imagePrompts = (parsed.images || []).slice(0, 5);
+          state.videoPrompts = (parsed.videos || []).slice(0, 5);
+        } else {
+          // Fallback lokal bila API Key belum diisi
+          state.storyboardPrompt = `Storyboard sheet untuk "${topic}", karakter konsisten, pencahayaan sinematik, rasio ${state.ratio}.`;
+          state.imagePrompts = [1, 2, 3, 4, 5].map(n => `Adegan ${n} tentang ${topic}, sinematik, detail tajam, komposisi rasio ${state.ratio}, gaya visual konsisten.`);
+          state.videoPrompts = [1, 2, 3, 4, 5].map(n => `Klip 8 detik adegan ${n} tentang ${topic}, gerakan kamera halus, pencahayaan dramatis, rasio ${state.ratio}.`);
         }
 
-        function updateAiStatusBadge() {
-            const hasKey = Boolean(apiKey || localStorage.getItem(STORAGE_KEYS.apiKey));
-            if (hasKey) {
-                aiStatusBadgeEl.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-300';
-                aiStatusBadgeEl.innerHTML = '<span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>AI Siap';
-            } else {
-                aiStatusBadgeEl.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-300';
-                aiStatusBadgeEl.innerHTML = '<span class="h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>API Key Kosong';
+        saveState();
+        addChatMessage(`Selesai! Prompt untuk 1 Storyboard, 5 Gambar (Kolom 2), dan 5 Video (Kolom 3) sudah siap. Klik tombol "Prompt" di masing-masing kolom untuk melihat atau mengedit.`);
+        showToast('Paket prompt berhasil dibuat!');
+      } catch (err) {
+        addChatMessage(`Gagal memproses prompt: ${err.message}`);
+        showToast('Gagal generate prompt. Cek API Key.');
+      } finally {
+        aiStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> AI Siap';
+      }
+    }
+
+    // ---------- GABUNGKAN VIDEO DENGAN CROSSFADE (CANVAS + MEDIARECORDER) ----------
+    async function mergeVideosWithCrossfade() {
+      const validUrls = state.videoSlots.map(s => s.url).filter(Boolean);
+      if (validUrls.length < 2) {
+        showToast('Minimal unggah atau isi 2 video untuk digabungkan.');
+        return;
+      }
+
+      const progressBar = document.getElementById('mergeProgressBar');
+      const progressText = document.getElementById('mergeProgressText');
+      progressBar.style.width = '5%';
+      progressText.textContent = 'Memuat klip...';
+
+      const width = state.ratio === '9:16' ? 540 : 960;
+      const height = state.ratio === '9:16' ? 960 : 540;
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      const stream = canvas.captureStream(30);
+      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp8' });
+      const chunks = [];
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+
+      const donePromise = new Promise((resolve) => {
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          resolve(URL.createObjectURL(blob));
+        };
+      });
+
+      const loadVideo = (src) => new Promise((resolve, reject) => {
+        const v = document.createElement('video');
+        v.src = src;
+        v.crossOrigin = 'anonymous';
+        v.muted = true;
+        v.playsInline = true;
+        v.onloadeddata = () => resolve(v);
+        v.onerror = () => reject(new Error('Gagal memuat salah satu video.'));
+      });
+
+      try {
+        const videos = await Promise.all(validUrls.map(loadVideo));
+        recorder.start();
+        const fadeDuration = 0.5; // detik crossfade
+
+        for (let i = 0; i < videos.length; i++) {
+          const v = videos[i];
+          const prev = i > 0 ? videos[i - 1] : null;
+          v.currentTime = 0;
+          await v.play();
+
+          await new Promise((resolve) => {
+            function draw() {
+              const t = v.currentTime;
+              ctx.clearRect(0, 0, width, height);
+
+              if (prev && t < fadeDuration) {
+                const alpha = t / fadeDuration;
+                ctx.globalAlpha = 1 - alpha;
+                ctx.drawImage(prev, 0, 0, width, height);
+                ctx.globalAlpha = alpha;
+                ctx.drawImage(v, 0, 0, width, height);
+                ctx.globalAlpha = 1;
+              } else {
+                ctx.drawImage(v, 0, 0, width, height);
+              }
+
+              const overall = Math.min(99, Math.round(((i + (t / (v.duration || 8))) / videos.length) * 100));
+              progressBar.style.width = `${overall}%`;
+              progressText.textContent = `${overall}%`;
+
+              if (v.ended) return resolve();
+              requestAnimationFrame(draw);
             }
+            draw();
+          });
         }
 
-        function openApiKeyModal() {
-            apiKeyInputEl.value = localStorage.getItem(STORAGE_KEYS.apiKey) || '';
-            apiModelInputEl.value = localStorage.getItem(STORAGE_KEYS.model) || DEFAULT_MODEL;
-            apiKeyModalEl.classList.remove('hidden');
-            apiKeyModalEl.classList.add('flex');
-        }
+        recorder.stop();
+        const finalUrl = await donePromise;
+        state.fullVideoUrl = finalUrl;
 
-        function ensureApiKey() {
-            const activeKey = (apiKey || localStorage.getItem(STORAGE_KEYS.apiKey) || '').trim();
-            if (!activeKey) {
-                showToast('Masukkan Gemini API Key terlebih dahulu!');
-                openApiKeyModal();
-                return false;
-            }
-            apiKey = activeKey;
-            return true;
-        }
+        const player = document.getElementById('fullVideoPreview');
+        player.src = finalUrl;
+        player.classList.remove('hidden');
+        document.getElementById('fullVideoPlaceholder').classList.add('hidden');
+        document.getElementById('btnDownloadFull').disabled = false;
 
-        // Persistensi data proyek ke localStorage
-        function saveProjectState() {
-            try {
-                const compactHistory = chatHistory.map(turn => ({
-                    role: turn.role,
-                    parts: (turn.parts || []).filter(p => !p.inlineData)
-                })).filter(turn => turn.parts.length > 0);
+        progressBar.style.width = '100%';
+        progressText.textContent = '100%';
+        showToast('Penggabungan video selesai!');
+      } catch (err) {
+        progressBar.style.width = '0%';
+        progressText.textContent = 'Gagal';
+        showToast(err.message || 'Gagal menggabungkan video.');
+      }
+    }
 
-                const state = {
-                    selectedFrame,
-                    chatHistory: compactHistory,
-                    lastImagePromptText,
-                    lastVideoScenes
-                };
-                localStorage.setItem(STORAGE_KEYS.project, JSON.stringify(state));
-            } catch (_) {}
-        }
+    // ---------- MODAL PROMPT ----------
+    function openPromptModal(mode) {
+      currentPromptModalMode = mode;
+      const modal = document.getElementById('promptModal');
+      const title = document.getElementById('promptModalTitle');
+      const body = document.getElementById('promptModalBody');
 
-        function saveTopicQueue() {
-            try {
-                localStorage.setItem(STORAGE_KEYS.topicQueue, JSON.stringify(topicQueue));
-            } catch (_) {}
-        }
+      if (mode === 'image') {
+        title.textContent = 'Lihat & Edit Prompt Gambar (Kolom 2)';
+        body.innerHTML = `
+          <div>
+            <label class="text-[11px] font-semibold text-violet-300">Storyboard / Referensi</label>
+            <textarea id="editStoryboard" rows="2" class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-600 text-xs text-white focus:outline-none focus:border-cyan-400">${state.storyboardPrompt}</textarea>
+          </div>
+          ${state.imagePrompts.map((p, i) => `
+            <div>
+              <label class="text-[11px] font-semibold text-slate-300">Gambar ${i + 1}</label>
+              <textarea data-idx="${i}" rows="2" class="edit-prompt-item w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-600 text-xs text-white focus:outline-none focus:border-cyan-400">${p}</textarea>
+            </div>
+          `).join('')}
+        `;
+      } else {
+        title.textContent = 'Lihat & Edit Prompt Video (Kolom 3)';
+        body.innerHTML = state.videoPrompts.map((p, i) => `
+          <div>
+            <label class="text-[11px] font-semibold text-emerald-300">Video ${i + 1} (8s)</label>
+            <textarea data-idx="${i}" rows="2" class="edit-prompt-item w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-600 text-xs text-white focus:outline-none focus:border-cyan-400">${p}</textarea>
+          </div>
+        `).join('');
+      }
+      modal.classList.remove('hidden');
+    }
 
-        function applyFrameUI(frame) {
-            selectedFrame = frame === '16:9' ? '16:9' : '9:16';
-            videoFrameBadgeEl.textContent = selectedFrame;
-            document.querySelectorAll('.frame-btn').forEach(b => {
-                if (b.dataset.frame === selectedFrame) {
-                    b.className = 'frame-btn rounded-lg bg-cyan-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 transition';
-                } else {
-                    b.className = 'frame-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition hover:text-white';
-                }
-            });
-        }
+    // ---------- EVENT BINDINGS ----------
+    document.getElementById('btnBeritaViral').onclick = (e) => {
+      e.stopPropagation();
+      document.getElementById('menuBeritaViral').classList.toggle('hidden');
+    };
+    window.addEventListener('click', () => document.getElementById('menuBeritaViral').classList.add('hidden'));
 
-        function restoreProjectState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEYS.project);
-                if (!raw) return;
-                const state = JSON.parse(raw);
+    document.getElementById('ratio916').onclick = () => { state.ratio = '9:16'; saveState(); renderAll(); };
+    document.getElementById('ratio169').onclick = () => { state.ratio = '16:9'; saveState(); renderAll(); };
 
-                if (state.selectedFrame) {
-                    applyFrameUI(state.selectedFrame);
-                }
-                if (Array.isArray(state.chatHistory) && state.chatHistory.length > 0) {
-                    chatHistory = state.chatHistory;
-                    chatMessagesEl.innerHTML = '';
-                    chatHistory.forEach(turn => {
-                        const text = (turn.parts || []).map(p => p.text || '').join('\n').trim();
-                        if (!text) return;
-                        const role = turn.role === 'user' ? 'user' : 'ai';
-                        const bubble = appendMessage(role, text);
-                        if (role === 'ai' && !firstGeneratedBubbleEl) {
-                            firstGeneratedBubbleEl = bubble;
-                        }
-                    });
-                }
-                if (state.lastImagePromptText) {
-                    lastImagePromptText = state.lastImagePromptText;
-                    imagePromptContentEl.textContent = lastImagePromptText;
-                }
-                if (Array.isArray(state.lastVideoScenes) && state.lastVideoScenes.length > 0) {
-                    lastVideoScenes = state.lastVideoScenes;
-                    renderVideoCards(lastVideoScenes);
-                }
-            } catch (_) {}
-        }
+    document.getElementById('masterRefUpload').onchange = (e) => handleImageUpload(e, 0);
 
-        // Kumpulan topik acak & antrean rotasi otomatis
-        const topicPool = [
-            "Fiksi Sci-Fi: Kurir paket di Jakarta tahun 2089 yang menemukan kucing robot bisa bicara di tengah hujan neon (Cinematic Cyberpunk, 9:16)",
-            "Edukasi 3D: Apa jadinya kalau gravitasi bumi tiba-tiba hilang selama 5 detik di jam pulang kantor? (Pixar 3D style, 9:16)",
-            "Komedi Lokal: Dua sahabat mencoba bikin konten masak estetik di kosan, tapi malah bikin alarm kebakaran bunyi (Slice of life, 9:16)",
-            "Misteri pendek: Suara ketukan di pintu kamar hotel lantai 13 (Dark cinematic, 9:16)",
-            "Kuliner estetik: Proses pembuatan ramen kuah pedas malam hari (Hyper-realistic macro, 9:16)",
-            "Konspirasi Antartika: Tembok es raksasa dan laporan rahasia ekspedisi yang ditutup-tutupi (Dark cinematic, 9:16)",
-            "Teori Simulasi: Bukti-bukti 'glitch in the matrix' yang sering terjadi di sekitar kita tanpa disadari (Sci-fi mystery, 9:16)",
-            "Konspirasi Piramida Mesir: Teknologi kuno yang diduga melampaui peradaban modern (Epic mystery cinematic, 9:16)",
-            "Misteri Segitiga Bermuda: Hilangnya pesawat & kapal di zona anomali magnetik laut dalam (Suspense cinematic, 9:16)",
-            "Konspirasi Sinyal Luar Angkasa: Pesan radio misterius dari luar tata surya yang dirahasiakan (Thriller sci-fi, 9:16)",
-            "Teori Time Traveler: Foto-foto lawas abad ke-20 yang diduga menampilkan benda masa depan (Vintage mystery, 9:16)",
-            "Konspirasi Kota Bawah Tanah: Jaringan terowongan rahasia kuno di bawah kota-kota besar dunia (Dark investigative, 9:16)",
-            "Misteri Proyek Cuaca: Apakah awan dan badai besar benar-benar murni fenomena alam? (Dramatic moody cinematic, 9:16)",
-            "Konspirasi Perpustakaan Rahasia: Arsip sejarah dunia yang diduga hilang dari buku pelajaran (Noir cinematic, 9:16)",
-            "Misteri Sisi Gelap Bulan: Anomali struktur bayangan yang terekam kamera misi antariksa (Space mystery, 9:16)"
-        ];
-        const topicQueue = [];
-        let currentTopicIndex = -1;
+    document.querySelectorAll('.ep-pill').forEach(btn => {
+      btn.onclick = () => {
+        const ep = btn.dataset.ep;
+        document.getElementById('masterInput').value = `Episode ${ep}: `;
+        document.getElementById('masterInput').focus();
+      };
+    });
 
-        // Kontrol Auto Topik & Modal Antrean Topik
-        const toggleAutoTopicEl = document.getElementById('toggle-auto-topic');
-        const autoTimerDisplayEl = document.getElementById('auto-timer-display');
-        const btnNextTopicEl = document.getElementById('btn-next-topic');
-        const btnManageTopicsEl = document.getElementById('btn-manage-topics');
-        const topicModalEl = document.getElementById('topic-modal');
-        const btnReloadConspiracyEl = document.getElementById('btn-reload-conspiracy');
-        const btnCloseModalEl = document.getElementById('btn-close-modal');
-        const addTopicFormEl = document.getElementById('add-topic-form');
-        const newTopicInputEl = document.getElementById('new-topic-input');
-        const activeTopicLabelEl = document.getElementById('active-topic-label');
-        const topicListEl = document.getElementById('topic-list');
-        const toastEl = document.getElementById('toast');
+    document.getElementById('btnChatSend').onclick = () => {
+      const val = document.getElementById('masterInput').value.trim();
+      if (!val) return;
+      state.masterTopic = val;
+      addChatMessage(val, true);
+      document.getElementById('masterInput').value = '';
+      saveState();
+    };
 
-        const btnApiKeyEl = document.getElementById('btn-api-key');
-        const apiKeyModalEl = document.getElementById('api-key-modal');
-        const btnCloseApiModalEl = document.getElementById('btn-close-api-modal');
-        const apiKeyInputEl = document.getElementById('api-key-input');
-        const apiModelInputEl = document.getElementById('api-model-input');
-        const btnSaveApiKeyEl = document.getElementById('btn-save-api-key');
-        const btnClearApiKeyEl = document.getElementById('btn-clear-api-key');
+    document.getElementById('btnMasterGenerate').onclick = () => {
+      const val = document.getElementById('masterInput').value.trim() || state.masterTopic;
+      if (!val) return showToast('Tulis ide cerita terlebih dahulu di Kolom 1.');
+      state.masterTopic = val;
+      addChatMessage(val, true);
+      document.getElementById('masterInput').value = '';
+      generatePackagePrompts(val);
+    };
 
-        // Referensi Modal Editor Video
-        const btnOpenEditorEl = document.getElementById('btn-open-editor');
-        const videoEditorModalEl = document.getElementById('video-editor-modal');
-        const btnCloseEditorEl = document.getElementById('btn-close-editor');
-        const editorRatioBadgeEl = document.getElementById('editor-ratio-badge');
-        const editorCanvasEl = document.getElementById('editor-canvas');
-        const editorCtx = editorCanvasEl.getContext('2d');
-        const btnEditorPlayEl = document.getElementById('btn-editor-play');
-        const btnEditorExportEl = document.getElementById('btn-editor-export');
-        const editorStatusEl = document.getElementById('editor-status');
-        const editorFileInputEl = document.getElementById('editor-file-input');
-        const btnEditorAddFilesEl = document.getElementById('btn-editor-add-files');
-        const btnEditorClearEl = document.getElementById('btn-editor-clear');
-        const editorClipsListEl = document.getElementById('editor-clips-list');
+    document.getElementById('btnOpenImgPrompt').onclick = () => openPromptModal('image');
+    document.getElementById('btnOpenVidPrompt').onclick = () => openPromptModal('video');
+    document.getElementById('btnClosePromptModal').onclick = () => document.getElementById('promptModal').classList.add('hidden');
 
-        // State Editor Video
-        let editorClips = []; // { id, type: 'image'|'video', name, url, duration, subtitle, el, audioSource }
-        let editorIsPlaying = false;
-        let editorIsExporting = false;
-        let editorRafId = null;
-        let editorAudioCtx = null;
-        let editorAudioDest = null;
-
-        function ensureEditorAudioPipeline() {
-            if (!editorAudioCtx) {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return null;
-                editorAudioCtx = new AudioCtx();
-                editorAudioDest = editorAudioCtx.createMediaStreamDestination();
-            }
-            if (editorAudioCtx.state === 'suspended') {
-                editorAudioCtx.resume().catch(() => {});
-            }
-            return { ctx: editorAudioCtx, dest: editorAudioDest };
-        }
-
-        function copyTextToClipboard(text) {
-            try {
-                if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText(text).then(() => {
-                        showToast('Berhasil disalin ke clipboard!');
-                    }).catch(() => fallbackCopy(text));
-                } else {
-                    fallbackCopy(text);
-                }
-            } catch (err) {
-                fallbackCopy(text);
-            }
-        }
-
-        function fallbackCopy(text) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.left = '-9999px';
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-                document.execCommand('copy');
-                showToast('Berhasil disalin ke clipboard!');
-            } catch (e) {
-                showToast('Gagal menyalin teks.');
-            }
-            document.body.removeChild(ta);
-        }
-
-        function appendMessage(role, text, imageDataUrl = null) {
-            const wrapper = document.createElement('div');
-            if (role === 'user') {
-                wrapper.className = 'ml-auto max-w-[90%] rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 px-3.5 py-2.5 text-white shadow-md';
-            } else {
-                wrapper.className = 'max-w-[92%] rounded-2xl border border-cyan-400/20 bg-slate-900/85 px-3.5 py-2.5 text-slate-200';
-            }
-            if (imageDataUrl) {
-                const img = document.createElement('img');
-                img.src = imageDataUrl;
-                img.alt = 'Referensi gambar';
-                img.className = 'mb-2 max-h-48 w-auto rounded-xl border border-white/20 object-cover';
-                wrapper.appendChild(img);
-            }
-            const p = document.createElement('p');
-            p.className = 'whitespace-pre-wrap leading-relaxed';
-            p.textContent = text;
-            wrapper.appendChild(p);
-            chatMessagesEl.appendChild(wrapper);
-            chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
-            return wrapper;
-        }
-
-        function compressImage(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.onerror = () => reject(new Error('Format gambar tidak didukung.'));
-                    img.onload = () => {
-                        const maxDim = 960;
-                        let w = img.width;
-                        let h = img.height;
-                        if (w > maxDim || h > maxDim) {
-                            if (w >= h) {
-                                h = Math.round((h * maxDim) / w);
-                                w = maxDim;
-                            } else {
-                                w = Math.round((w * maxDim) / h);
-                                h = maxDim;
-                            }
-                        }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, w, h);
-                        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-                        const base64 = dataUrl.split(',')[1];
-                        resolve({ base64, mimeType: 'image/jpeg', dataUrl, name: file.name });
-                    };
-                    img.src = e.target.result;
-                };
-                reader.readAsDataURL(file);
-            });
-        }
-
-        async function callGeminiWithRetry(payload, maxRetries = 2) {
-            const activeKey = apiKey || localStorage.getItem(STORAGE_KEYS.apiKey) || '';
-            const activeModel = (geminiModel || localStorage.getItem(STORAGE_KEYS.model) || DEFAULT_MODEL).trim();
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(activeModel)}:generateContent?key=${activeKey}`;
-            let lastErr = null;
-            for (let attempt = 0; attempt <= maxRetries; attempt++) {
-                try {
-                    const resp = await fetch(url, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    if (!resp.ok) {
-                        const errBody = await resp.text();
-                        if (resp.status === 403 || resp.status === 401) {
-                            throw new Error('API Key belum diisi atau tidak valid.');
-                        }
-                        if ((resp.status === 429 || resp.status >= 500) && attempt < maxRetries) {
-                            await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
-                            continue;
-                        }
-                        throw new Error(`HTTP ${resp.status}: ${errBody.slice(0, 180)}`);
-                    }
-                    return await resp.json();
-                } catch (err) {
-                    lastErr = err;
-                    if (err.message && err.message.includes('API Key belum diisi')) break;
-                    if (attempt < maxRetries) {
-                        await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
-                    }
-                }
-            }
-            throw lastErr || new Error('Koneksi API gagal.');
-        }
-
-        async function handleSendMessage(e) {
-            e.preventDefault();
-            const text = chatInputEl.value.trim();
-            if (!text && !pendingRefImage) return;
-            if (!ensureApiKey()) return;
-
-            const refImg = pendingRefImage;
-            const userText = text || 'Buat cerita dan naskah berdasarkan referensi gambar ini.';
-
-            appendMessage('user', userText, refImg ? refImg.dataUrl : null);
-            chatInputEl.value = '';
-            clearPendingRefImage();
-
-            const userParts = [{ text: userText }];
-            if (refImg) {
-                userParts.push({ inlineData: { mimeType: refImg.mimeType, data: refImg.base64 } });
-            }
-            chatHistory.push({ role: 'user', parts: userParts });
-
-            const loadingBubble = appendMessage('ai', 'Sedang menyusun naskah & ide...');
-
-            const systemPrompt = `Anda adalah Digi AI, asisten penulis naskah kreatif profesional untuk konten video pendek (40 detik = 5 adegan x 8 detik) dengan rasio frame aktif ${selectedFrame}.
-Jawab dalam Bahasa Indonesia yang jelas, terstruktur, dan langsung bisa diproduksi.
-Jika pengguna meminta naskah/skrip/cerita, tulis langsung 5 adegan berurutan (Adegan 1 s.d. Adegan 5, masing-masing 8 detik) lengkap dengan:
-- Character Lock (jumlah karakter, gender, usia, rambut, pakaian) yang IDENTIK di semua adegan.
-- Lokasi/ruangan yang konsisten.
-- Audio 100% Bahasa Indonesia: jika karakter tidak berbicara, WAJIB diisi monolog Voice-Over Narator dengan nada/timbre suara yang KONSISTEN dari Adegan 1 sampai 5.`;
-
-            try {
-                const payload = {
-                    contents: chatHistory,
-                    systemInstruction: { parts: [{ text: systemPrompt }] }
-                };
-                const result = await callGeminiWithRetry(payload);
-                const reply = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (!reply) throw new Error('Respons AI kosong.');
-
-                loadingBubble.querySelector('p').textContent = reply;
-                chatHistory.push({ role: 'model', parts: [{ text: reply }] });
-                if (!firstGeneratedBubbleEl) {
-                    firstGeneratedBubbleEl = loadingBubble;
-                }
-                chatHistory = chatHistory.map((turn, idx) => {
-                    if (idx < chatHistory.length - 4 && turn.role === 'user') {
-                        return { role: 'user', parts: turn.parts.filter(p => !p.inlineData) };
-                    }
-                    return turn;
-                });
-                saveProjectState();
-            } catch (err) {
-                loadingBubble.querySelector('p').textContent = `Maaf, AI belum berhasil menyusun respons (${err.message}).`;
-            }
-        }
-
-        async function handleGenerate() {
-            if (!ensureApiKey()) return;
-            if (chatHistory.length === 0) {
-                showToast('Tulis ide cerita dulu di kolom Master Prompt!');
-                chatInputEl.focus();
-                return;
-            }
-
-            btnGenerateEl.disabled = true;
-            btnGenerateEl.innerHTML = '<i data-lucide="loader-2" class="h-4 w-4 animate-spin"></i><span>MEMPROSES...</span>';
-            lucide.createIcons();
-
-            imagePromptContentEl.innerHTML = '<p class="text-cyan-300">Menyusun 5 prompt gambar...</p>';
-            videoCardsContainerEl.innerHTML = '<p class="p-2 text-xs text-cyan-300">Menyusun 5 adegan video (40 detik)...</p>';
-
-            const genPrompt = `Berdasarkan seluruh obrolan/naskah di atas, buatkan paket produksi untuk rasio frame ${selectedFrame} dalam format JSON ketat:
-1. "imagePrompts": Array berisi TEPAT 5 prompt gambar (DALAM BAHASA INDONESIA) yang saling terhubung untuk Adegan 1 sampai Adegan 5.
-   - Setiap elemen WAJIB diawali dengan keterangan judul urutan di awal kalimat persis seperti ini: "[GAMBAR 1]", "[GAMBAR 2]", "[GAMBAR 3]", "[GAMBAR 4]", dan "[GAMBAR 5]".
-   - WAJIB menyertakan CHARACTER LOCK (jumlah, gender, usia, wajah, rambut, warna & jenis pakaian) dan LOCATION LOCK (warna dinding, properti, pencahayaan) yang IDENTIK di seluruh 5 prompt.
-   - WAJIB mengunci Style Anchor (palet warna, pencahayaan volumetrik, tekstur, gaya visual) yang IDENTIK di seluruh 5 prompt.
-   - WAJIB akhiri setiap prompt dengan larangan tegas: "satu frame penuh utuh, tanpa split-screen, tanpa kolase, tanpa teks, tanpa huruf, tanpa angka, tanpa subtitle, tanpa UI/HUD bertulisan, tanpa watermark, tanpa logo".
-2. "videoScenes": Array berisi TEPAT 5 objek adegan (masing-masing 8 detik, total 40 detik) dengan properti:
-   - "sceneNumber" (1-5)
-   - "duration" ("8s")
-   - "title" (judul singkat adegan, Bahasa Indonesia)
-   - "prompt" (prompt video lengkap dalam Bahasa Indonesia: WAJIB diawali "[VIDEO 1]" s.d. "[VIDEO 5]".
-     * Wajib ulangi CHARACTER LOCK, LOCATION LOCK, dan Style Anchor secara IDENTIK dengan adegan lainnya.
-     * Fokus pada visual, gerakan kamera yang menyambung halus antar adegan, ekspresi, dan efek suara latar/SFX.
-     * AUDIO & NARASI 100% BAHASA INDONESIA (DILARANG bahasa Inggris): Jika karakter berbicara, gunakan dialog Bahasa Indonesia. Jika karakter TIDAK berbicara, WAJIB diisi monolog Voice-Over Narator Bahasa Indonesia dengan spesifikasi suara yang IDENTIK di semua adegan (contoh: "Voice-Over Narator: suara pria dewasa hangat, bariton tenang, tempo sedang, intonasi bercerita konsisten"). JANGAN tampilkan teks dialog/subtitle di layar.
-     * WAJIB akhiri dengan: "satu frame penuh utuh, tanpa split-screen, tanpa kolase, tanpa teks, tanpa huruf, tanpa angka, tanpa subtitle, tanpa UI/HUD bertulisan, tanpa watermark, tanpa logo").`;
-
-            const payload = {
-                contents: [...chatHistory, { role: 'user', parts: [{ text: genPrompt }] }],
-                generationConfig: {
-                    responseMimeType: 'application/json',
-                    responseSchema: {
-                        type: 'OBJECT',
-                        properties: {
-                            imagePrompts: { type: 'ARRAY', items: { type: 'STRING' } },
-                            videoScenes: {
-                                type: 'ARRAY',
-                                items: {
-                                    type: 'OBJECT',
-                                    properties: {
-                                        sceneNumber: { type: 'INTEGER' },
-                                        duration: { type: 'STRING' },
-                                        title: { type: 'STRING' },
-                                        prompt: { type: 'STRING' }
-                                    },
-                                    required: ['sceneNumber', 'duration', 'title', 'prompt']
-                                }
-                            }
-                        },
-                        required: ['imagePrompts', 'videoScenes']
-                    }
-                }
-            };
-
-            try {
-                const result = await callGeminiWithRetry(payload);
-                const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (!rawJson) throw new Error('Data JSON kosong.');
-                const data = JSON.parse(rawJson);
-
-                const imgs = Array.isArray(data.imagePrompts) ? data.imagePrompts : [];
-                lastImagePromptText = imgs.map((p, i) => `GAMBAR ${i + 1}:\n${p}`).join('\n\n');
-                imagePromptContentEl.textContent = lastImagePromptText || 'Tidak ada prompt gambar.';
-
-                lastVideoScenes = Array.isArray(data.videoScenes) ? data.videoScenes : [];
-                renderVideoCards(lastVideoScenes);
-                saveProjectState();
-                showToast('5 prompt gambar & 5 adegan video siap!');
-            } catch (err) {
-                imagePromptContentEl.textContent = `Gagal membuat prompt gambar: ${err.message}`;
-                videoCardsContainerEl.innerHTML = `<p class="p-2 text-xs text-rose-300">Gagal membuat adegan video: ${err.message}</p>`;
-            } finally {
-                btnGenerateEl.disabled = false;
-                btnGenerateEl.innerHTML = '<i data-lucide="sparkles" class="h-4 w-4"></i><span>GENERATE 5 GAMBAR &amp; VIDEO</span>';
-                lucide.createIcons();
-            }
-        }
-
-        function renderVideoCards(scenes) {
-            videoCardsContainerEl.innerHTML = '';
-            scenes.forEach((sc, idx) => {
-                const num = sc.sceneNumber || idx + 1;
-                const card = document.createElement('div');
-                card.className = 'rounded-2xl border border-emerald-400/20 bg-slate-900/80 p-3';
-
-                const head = document.createElement('div');
-                head.className = 'mb-1.5 flex items-center justify-between gap-2';
-
-                const titleWrap = document.createElement('div');
-                titleWrap.className = 'min-w-0';
-                const badge = document.createElement('span');
-                badge.className = 'mr-1.5 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300';
-                badge.textContent = `VIDEO ${num} • ${sc.duration || '8s'}`;
-                const title = document.createElement('span');
-                title.className = 'text-xs font-semibold text-white';
-                title.textContent = sc.title || '';
-                titleWrap.appendChild(badge);
-                titleWrap.appendChild(title);
-
-                const copyBtn = document.createElement('button');
-                copyBtn.type = 'button';
-                copyBtn.className = 'shrink-0 rounded-full border border-emerald-400/30 bg-emerald-950/60 px-2 py-0.5 text-[10px] font-semibold text-emerald-200 transition hover:bg-emerald-400 hover:text-slate-950';
-                copyBtn.textContent = 'Salin';
-                copyBtn.addEventListener('click', () => copyTextToClipboard(`VIDEO ${num}:\n${sc.prompt || ''}`));
-
-                head.appendChild(titleWrap);
-                head.appendChild(copyBtn);
-
-                const body = document.createElement('p');
-                body.className = 'whitespace-pre-wrap text-[11px] leading-relaxed text-slate-300';
-                body.textContent = `VIDEO ${num}:\n${sc.prompt || ''}`;
-
-                card.appendChild(head);
-                card.appendChild(body);
-                videoCardsContainerEl.appendChild(card);
-            });
-        }
-
-        // Render 5 Slot Gambar Referensi di Kolom Video (dengan tombol hapus per slot)
-        function renderVideoRefSlots() {
-            videoRefSlotsEl.innerHTML = '';
-            for (let i = 0; i < 5; i++) {
-                const imgData = videoRefImages[i];
-                const wrap = document.createElement('div');
-                wrap.className = 'relative aspect-square';
-
-                const slot = document.createElement('button');
-                slot.type = 'button';
-                slot.title = imgData ? `Gambar ${i + 1}: ${imgData.name} (klik untuk ganti)` : `Upload Gambar ${i + 1}`;
-                slot.className = `flex h-full w-full items-center justify-center overflow-hidden rounded-xl border transition ${imgData ? 'border-emerald-400/70 bg-slate-900' : 'border-dashed border-white/20 bg-slate-900/60 hover:border-cyan-400/60'}`;
-
-                if (imgData) {
-                    const img = document.createElement('img');
-                    img.src = imgData.dataUrl;
-                    img.alt = `Slot ${i + 1}`;
-                    img.className = 'h-full w-full object-cover';
-                    slot.appendChild(img);
-
-                    const badge = document.createElement('span');
-                    badge.className = 'absolute bottom-0.5 left-0.5 rounded bg-slate-950/85 px-1 text-[9px] font-bold text-emerald-300 pointer-events-none';
-                    badge.textContent = String(i + 1);
-                    wrap.appendChild(slot);
-                    wrap.appendChild(badge);
-
-                    const delSlotBtn = document.createElement('button');
-                    delSlotBtn.type = 'button';
-                    delSlotBtn.title = `Hapus Gambar ${i + 1}`;
-                    delSlotBtn.className = 'absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-slate-950/90 text-rose-300 transition hover:bg-rose-500 hover:text-white';
-                    delSlotBtn.innerHTML = '<i data-lucide="x" class="h-2.5 w-2.5"></i>';
-                    delSlotBtn.addEventListener('click', (ev) => {
-                        ev.stopPropagation();
-                        videoRefImages[i] = null;
-                        renderVideoRefSlots();
-                        showToast(`Gambar slot ${i + 1} dihapus.`);
-                    });
-                    wrap.appendChild(delSlotBtn);
-                } else {
-                    slot.innerHTML = `<div class="flex flex-col items-center gap-0.5 text-slate-400"><span class="text-[10px] font-bold">${i + 1}</span><i data-lucide="image-plus" class="h-3.5 w-3.5"></i></div>`;
-                    wrap.appendChild(slot);
-                }
-
-                slot.addEventListener('click', () => {
-                    activeVideoRefSlot = i;
-                    videoRefFileInputEl.click();
-                });
-                videoRefSlotsEl.appendChild(wrap);
-            }
-            lucide.createIcons();
-        }
-
-        videoRefFileInputEl.addEventListener('change', async (e) => {
-            const file = e.target.files?.[0];
-            if (!file || activeVideoRefSlot < 0) return;
-            try {
-                videoRefImages[activeVideoRefSlot] = await compressImage(file);
-                renderVideoRefSlots();
-                showToast(`Gambar ${activeVideoRefSlot + 1} dimasukkan ke slot.`);
-            } catch (err) {
-                showToast(err.message);
-            }
-            videoRefFileInputEl.value = '';
+    document.getElementById('btnSavePromptModal').onclick = () => {
+      if (currentPromptModalMode === 'image') {
+        state.storyboardPrompt = document.getElementById('editStoryboard').value.trim();
+        document.querySelectorAll('.edit-prompt-item').forEach(el => {
+          state.imagePrompts[Number(el.dataset.idx)] = el.value.trim();
         });
-
-        btnClearVideoRefsEl.addEventListener('click', () => {
-            for (let i = 0; i < 5; i++) videoRefImages[i] = null;
-            renderVideoRefSlots();
-            showToast('Semua slot gambar video dikosongkan.');
+      } else {
+        document.querySelectorAll('.edit-prompt-item').forEach(el => {
+          state.videoPrompts[Number(el.dataset.idx)] = el.value.trim();
         });
-
-        // Tombol "Sesuaikan": Analisa 5 gambar lalu sinkronkan dengan prompt video awal
-        async function handleSyncVideoWithImages() {
-            if (!ensureApiKey()) return;
-            const uploadedIndices = videoRefImages.map((img, i) => img ? i : -1).filter(i => i >= 0);
-            if (uploadedIndices.length === 0) {
-                showToast('Upload minimal 1 gambar di slot 1–5 terlebih dahulu!');
-                return;
-            }
-            if (!lastVideoScenes.length) {
-                showToast('Generate prompt awal dulu sebelum klik Sesuaikan.');
-                return;
-            }
-
-            btnSyncImagesEl.disabled = true;
-            btnSyncImagesEl.innerHTML = '<i data-lucide="loader-2" class="h-3 w-3 animate-spin"></i><span>Analisa...</span>';
-            lucide.createIcons();
-
-            const parts = [{
-                text: `Anda adalah sutradara AI. Analisa gambar referensi yang terlampir sesuai nomor urut slotnya (Adegan 1 s.d. Adegan 5), lalu SINKRONKAN prompt video berikut agar gerakan kamera, detail subjek, pakaian, latar, dan pencahayaan 100% sesuai dengan gambar asli yang diupload pengguna namun tetap mengikuti jalan cerita.
-
-Aturan wajib untuk setiap "prompt" di hasil JSON:
-1. Diawali "[VIDEO 1]" s.d. "[VIDEO 5]" sesuai urutan adegan.
-2. Ulangi CHARACTER LOCK (detail wajah, rambut, pakaian dari gambar asli) dan LOCATION LOCK secara konsisten di semua adegan.
-3. Fokus pada visual, pergerakan kamera yang menyambung halus antar adegan, aksi, dan SFX/ambience.
-4. AUDIO & NARASI 100% BAHASA INDONESIA (DILARANG bahasa Inggris): Jika karakter tidak berbicara, WAJIB diisi monolog Voice-Over Narator Bahasa Indonesia dengan nada, timbre, dan tempo yang IDENTIK di semua adegan. JANGAN tulis teks dialog/judul ke layar.
-5. Kunci Style Anchor (palet warna & pencahayaan) yang konsisten dengan gambar asli.
-6. WAJIB diakhiri: "satu frame penuh utuh, tanpa split-screen, tanpa kolase, tanpa teks, tanpa huruf, tanpa angka, tanpa subtitle, tanpa UI/HUD bertulisan, tanpa watermark, tanpa logo".
-
-Prompt video awal yang harus disinkronkan:
-${JSON.stringify(lastVideoScenes, null, 2)}
-
-Gambar terlampir untuk slot nomor: ${uploadedIndices.map(i => i + 1).join(', ')}.`
-            }];
-
-            uploadedIndices.forEach((slotIdx) => {
-                const img = videoRefImages[slotIdx];
-                parts.push({ text: `Ini adalah gambar asli untuk ADEGAN / VIDEO ${slotIdx + 1}:` });
-                parts.push({ inlineData: { mimeType: img.mimeType, data: img.base64 } });
-            });
-
-            const payload = {
-                contents: [{ role: 'user', parts }],
-                generationConfig: {
-                    responseMimeType: 'application/json',
-                    responseSchema: {
-                        type: 'OBJECT',
-                        properties: {
-                            videoScenes: {
-                                type: 'ARRAY',
-                                items: {
-                                    type: 'OBJECT',
-                                    properties: {
-                                        sceneNumber: { type: 'INTEGER' },
-                                        duration: { type: 'STRING' },
-                                        title: { type: 'STRING' },
-                                        prompt: { type: 'STRING' }
-                                    },
-                                    required: ['sceneNumber', 'duration', 'title', 'prompt']
-                                }
-                            }
-                        },
-                        required: ['videoScenes']
-                    }
-                }
-            };
-
-            try {
-                const result = await callGeminiWithRetry(payload);
-                const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (!rawJson) throw new Error('Data JSON kosong.');
-                const data = JSON.parse(rawJson);
-                if (Array.isArray(data.videoScenes) && data.videoScenes.length > 0) {
-                    lastVideoScenes = data.videoScenes;
-                    renderVideoCards(lastVideoScenes);
-                    saveProjectState();
-                    showToast('Prompt video berhasil disinkronkan dengan gambar!');
-                } else {
-                    throw new Error('Hasil sinkronisasi kosong.');
-                }
-            } catch (err) {
-                showToast(`Gagal menyesuaikan prompt: ${err.message}`);
-            } finally {
-                btnSyncImagesEl.disabled = false;
-                btnSyncImagesEl.innerHTML = '<i data-lucide="wand-2" class="h-3 w-3"></i><span>Sesuaikan</span>';
-                lucide.createIcons();
-            }
-        }
-        btnSyncImagesEl.addEventListener('click', handleSyncVideoWithImages);
-
-        btnUploadImageEl.addEventListener('click', () => refImageInputEl.click());
-        refImageInputEl.addEventListener('change', async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            try {
-                pendingRefImage = await compressImage(file);
-                refImagePreviewEl.src = pendingRefImage.dataUrl;
-                refImageNameEl.textContent = pendingRefImage.name;
-                refImagePreviewWrapEl.classList.remove('hidden');
-                refImagePreviewWrapEl.classList.add('flex');
-            } catch (err) {
-                showToast(err.message);
-            }
-            refImageInputEl.value = '';
-        });
-
-        function clearPendingRefImage() {
-            pendingRefImage = null;
-            refImagePreviewEl.src = '';
-            refImagePreviewWrapEl.classList.add('hidden');
-            refImagePreviewWrapEl.classList.remove('flex');
-        }
-        btnRemoveRefImageEl.addEventListener('click', clearPendingRefImage);
-
-        document.querySelectorAll('.frame-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                applyFrameUI(btn.dataset.frame);
-                saveProjectState();
-                showToast(`Rasio frame diatur ke ${selectedFrame}`);
-            });
-        });
-
-        document.querySelectorAll('.episode-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const ep = btn.dataset.episode;
-                if (ep === '1' && firstGeneratedBubbleEl) {
-                    firstGeneratedBubbleEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    firstGeneratedBubbleEl.classList.add('ring-2', 'ring-cyan-400');
-                    setTimeout(() => firstGeneratedBubbleEl?.classList.remove('ring-2', 'ring-cyan-400'), 1600);
-                    showToast('Menampilkan hasil Episode 1');
-                    return;
-                }
-                if (ep === '1') {
-                    chatInputEl.value = `Buatkan skrip Episode 1 (40 detik / 5 adegan × 8 detik) dalam rasio frame ${selectedFrame}, lengkap dengan Character Lock, Location Lock, dan Voice-Over Bahasa Indonesia.`;
-                } else {
-                    chatInputEl.value = `Buatkan skrip Episode ${ep} (40 detik / 5 adegan × 8 detik) dalam rasio frame ${selectedFrame}, lanjutkan alur cerita secara konsisten.`;
-                }
-                chatInputEl.focus();
-            });
-        });
-
-        function saveSeenTopics(topics) {
-            try {
-                const prev = JSON.parse(localStorage.getItem(STORAGE_KEYS.seenTopics) || '[]');
-                const merged = [...new Set([...topics, ...prev])].slice(0, 30);
-                localStorage.setItem(STORAGE_KEYS.seenTopics, JSON.stringify(merged));
-            } catch (_) {}
-        }
-
-        function loadInitialTopics() {
-            // Selalu muat 5 topik baru dari rotasi saat halaman dibuka
-            loadFreshRandomTopics();
-            // Jika API Key sudah tersedia, ambil juga 5 topik viral terbaru secara otomatis
-            const activeKey = (apiKey || localStorage.getItem(STORAGE_KEYS.apiKey) || '').trim();
-            if (activeKey) {
-                fetchViralTopicsLast3Days(false);
-            }
-        }
-
-        function loadFreshRandomTopics() {
-            let seen = [];
-            try {
-                seen = JSON.parse(localStorage.getItem(STORAGE_KEYS.seenTopics) || '[]');
-            } catch (_) {}
-            let unseen = topicPool.filter(t => !seen.includes(t));
-            if (unseen.length < 5) {
-                seen = [];
-                try { localStorage.removeItem(STORAGE_KEYS.seenTopics); } catch (_) {}
-                unseen = [...topicPool];
-            }
-            const shuffled = unseen.sort(() => Math.random() - 0.5);
-            const pickedRaw = shuffled.slice(0, 5);
-            const selected = pickedRaw.map(t => t.replace(/9:16|16:9/g, selectedFrame));
-            topicQueue.length = 0;
-            topicQueue.push(...selected);
-            currentTopicIndex = -1;
-            saveSeenTopics(pickedRaw);
-            renderTopicList();
-        }
-
-        function getRecentDateRange() {
-            const now = new Date();
-            const threeDaysAgo = new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000);
-            const fmt = (d) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-            return { start: fmt(threeDaysAgo), end: fmt(now) };
-        }
-
-        async function fetchViralTopicsLast3Days(showNotification = true) {
-            if (!ensureApiKey()) {
-                loadFreshRandomTopics();
-                return;
-            }
-            const { start, end } = getRecentDateRange();
-            if (showNotification) {
-                btnReloadConspiracyEl.disabled = true;
-                btnReloadConspiracyEl.innerHTML = '<i data-lucide="loader-2" class="h-3 w-3 animate-spin"></i><span>Mencari...</span>';
-                lucide.createIcons();
-            }
-            const prompt = `Cari berita atau topik yang sedang viral dan trending di Indonesia maupun dunia dalam rentang tanggal ${start} hingga ${end} (3 hari terakhir sampai hari ini). Ubah menjadi TEPAT 5 ide topik video pendek (1 baris per topik, tanpa penomoran, tanpa markdown). Format: Kategori: Ringkasan topik viral (Gaya visual cinematic, ${selectedFrame}).`;
-            try {
-                const payload = {
-                    contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                    tools: [{ google_search: {} }]
-                };
-                const result = await callGeminiWithRetry(payload, 1);
-                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                const lines = text
-                    .split('\n')
-                    .map(l => l.replace(/^\d+[.)\-]\s*/, '').replace(/^[*•-]\s*/, '').trim())
-                    .filter(l => l.length > 15)
-                    .slice(0, 5);
-                if (lines.length >= 3) {
-                    topicQueue.length = 0;
-                    topicQueue.push(...lines.map(l => l.replace(/9:16|16:9/g, selectedFrame)));
-                    currentTopicIndex = -1;
-                    saveSeenTopics(topicQueue);
-                    saveTopicQueue();
-                    renderTopicList();
-                    if (showNotification) showToast(`5 topik viral (${start} - ${end}) dimuat!`);
-                } else {
-                    throw new Error('Hasil kurang lengkap');
-                }
-            } catch (_) {
-                loadFreshRandomTopics();
-                if (showNotification) showToast('Memakai rotasi topik baru.');
-            } finally {
-                if (showNotification) {
-                    btnReloadConspiracyEl.disabled = false;
-                    btnReloadConspiracyEl.innerHTML = '<i data-lucide="refresh-cw" class="h-3 w-3"></i><span>Viral 3 Hari</span>';
-                    lucide.createIcons();
-                }
-            }
-        }
-
-        function renderTopicList() {
-            topicListEl.innerHTML = '';
-            if (currentTopicIndex >= 0 && topicQueue[currentTopicIndex]) {
-                activeTopicLabelEl.textContent = `Topik aktif: ${topicQueue[currentTopicIndex]}`;
-            } else {
-                activeTopicLabelEl.textContent = 'Klik angka topik untuk memasukkannya langsung ke kolom Master Prompt.';
-            }
-
-            topicQueue.forEach((topic, idx) => {
-                const row = document.createElement('div');
-                const isActive = idx === currentTopicIndex;
-                row.className = `flex items-center gap-2.5 rounded-2xl border px-3 py-2.5 ${isActive ? 'border-emerald-400/60 bg-emerald-950/35' : 'border-white/10 bg-slate-900/70'}`;
-
-                const numBtn = document.createElement('button');
-                numBtn.type = 'button';
-                numBtn.className = `flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold transition ${isActive ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-cyan-200 hover:bg-cyan-400 hover:text-slate-950'}`;
-                numBtn.textContent = String(idx + 1);
-                numBtn.addEventListener('click', () => {
-                    const formatted = topic.replace(/9:16|16:9/g, selectedFrame);
-                    currentTopicIndex = idx;
-                    chatInputEl.value = formatted;
-                    topicModalEl.classList.add('hidden');
-                    topicModalEl.classList.remove('flex');
-                    chatInputEl.focus();
-                    renderTopicList();
-                    showToast(`Topik #${idx + 1} dimasukkan ke Master Prompt!`);
-                });
-
-                const textEl = document.createElement('p');
-                textEl.className = `min-w-0 flex-1 truncate text-xs ${isActive ? 'font-semibold text-emerald-200' : 'text-slate-200'}`;
-                textEl.textContent = topic;
-
-                const delBtn = document.createElement('button');
-                delBtn.type = 'button';
-                delBtn.className = 'rounded-lg p-1 text-slate-400 transition hover:bg-rose-500/20 hover:text-rose-300';
-                delBtn.innerHTML = '<i data-lucide="trash-2" class="h-3.5 w-3.5"></i>';
-                delBtn.addEventListener('click', () => {
-                    topicQueue.splice(idx, 1);
-                    if (currentTopicIndex === idx) currentTopicIndex = -1;
-                    else if (currentTopicIndex > idx) currentTopicIndex--;
-                    saveTopicQueue();
-                    renderTopicList();
-                });
-
-                row.appendChild(numBtn);
-                row.appendChild(textEl);
-                row.appendChild(delBtn);
-                topicListEl.appendChild(row);
-            });
-            lucide.createIcons();
-        }
-
-        function applyNextTopic() {
-            if (topicQueue.length === 0) return;
-            currentTopicIndex = (currentTopicIndex + 1) % topicQueue.length;
-            chatInputEl.value = topicQueue[currentTopicIndex].replace(/9:16|16:9/g, selectedFrame);
-            renderTopicList();
-            showToast(`Topik diganti ke #${currentTopicIndex + 1}`);
-        }
-
-        function updateTimerDisplay() {
-            const m = String(Math.floor(autoSecondsLeft / 60)).padStart(2, '0');
-            const s = String(autoSecondsLeft % 60).padStart(2, '0');
-            autoTimerDisplayEl.textContent = `${m}:${s}`;
-        }
-
-        toggleAutoTopicEl.addEventListener('change', () => {
-            if (toggleAutoTopicEl.checked) {
-                autoSecondsLeft = 3600;
-                updateTimerDisplay();
-                autoIntervalId = setInterval(() => {
-                    autoSecondsLeft--;
-                    if (autoSecondsLeft <= 0) {
-                        applyNextTopic();
-                        autoSecondsLeft = 3600;
-                    }
-                    updateTimerDisplay();
-                }, 1000);
-                showToast('Auto-Ganti Topik 1 jam aktif');
-            } else {
-                clearInterval(autoIntervalId);
-                autoSecondsLeft = 3600;
-                updateTimerDisplay();
-                showToast('Auto-Ganti Topik dimatikan');
-            }
-        });
-
-        btnNextTopicEl.addEventListener('click', applyNextTopic);
-        btnManageTopicsEl.addEventListener('click', () => {
-            renderTopicList();
-            topicModalEl.classList.remove('hidden');
-            topicModalEl.classList.add('flex');
-        });
-        btnCloseModalEl.addEventListener('click', () => {
-            topicModalEl.classList.add('hidden');
-            topicModalEl.classList.remove('flex');
-        });
-        btnReloadConspiracyEl.addEventListener('click', () => fetchViralTopicsLast3Days(true));
-        topicModalEl.addEventListener('click', (e) => {
-            if (e.target === topicModalEl) {
-                topicModalEl.classList.add('hidden');
-                topicModalEl.classList.remove('flex');
-            }
-        });
-        addTopicFormEl.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const val = newTopicInputEl.value.trim();
-            if (!val) return;
-            topicQueue.push(val);
-            newTopicInputEl.value = '';
-            saveTopicQueue();
-            renderTopicList();
-            showToast('Topik ditambahkan ke antrean!');
-        });
-
-        chatFormEl.addEventListener('submit', handleSendMessage);
-        btnGenerateEl.addEventListener('click', handleGenerate);
-        btnCopyImageEl.addEventListener('click', () => {
-            if (!lastImagePromptText) return showToast('Belum ada prompt gambar.');
-            copyTextToClipboard(lastImagePromptText);
-        });
-        btnCopyAllVideosEl.addEventListener('click', () => {
-            if (!lastVideoScenes.length) return showToast('Belum ada adegan video.');
-            const all = lastVideoScenes.map((s, i) => {
-                const num = s.sceneNumber || i + 1;
-                return `VIDEO ${num} (${s.duration || '8s'}) - ${s.title || ''}\n${s.prompt || ''}`;
-            }).join('\n\n---\n\n');
-            copyTextToClipboard(all);
-        });
-        btnResetChatEl.addEventListener('click', () => {
-            chatHistory = [];
-            firstGeneratedBubbleEl = null;
-            lastImagePromptText = '';
-            lastVideoScenes = [];
-            clearPendingRefImage();
-            chatMessagesEl.innerHTML = `<div class="max-w-[92%] rounded-2xl border border-cyan-400/20 bg-slate-900/80 px-3.5 py-2.5 text-slate-200"><p class="leading-relaxed">Proyek telah direset. Silakan tulis ide cerita baru di kolom <strong>Master Prompt</strong>!</p></div>`;
-            imagePromptContentEl.innerHTML = `<p class="text-slate-400">Belum ada prompt gambar. Tulis ide di kolom Master Prompt lalu klik <strong>GENERATE</strong> untuk membuat 5 prompt gambar berurutan.</p>`;
-            videoCardsContainerEl.innerHTML = `<p class="p-1 text-xs text-slate-400">Belum ada adegan video. Klik <strong>GENERATE</strong> setelah Anda berdiskusi di kolom Master Prompt.</p>`;
-            localStorage.removeItem(STORAGE_KEYS.project);
-            showToast('Obrolan, prompt gambar & adegan video direset.');
-        });
-        btnShareLinkEl.addEventListener('click', () => copyTextToClipboard(`digi.ai — ${window.location.href}`));
-
-        btnApiKeyEl.addEventListener('click', openApiKeyModal);
-        btnCloseApiModalEl.addEventListener('click', () => {
-            apiKeyModalEl.classList.add('hidden');
-            apiKeyModalEl.classList.remove('flex');
-        });
-        apiKeyModalEl.addEventListener('click', (e) => {
-            if (e.target === apiKeyModalEl) {
-                apiKeyModalEl.classList.add('hidden');
-                apiKeyModalEl.classList.remove('flex');
-            }
-        });
-        btnSaveApiKeyEl.addEventListener('click', () => {
-            const val = apiKeyInputEl.value.trim();
-            const modelVal = apiModelInputEl.value.trim() || DEFAULT_MODEL;
-            if (!val) return showToast('Tempel API Key terlebih dahulu.');
-            localStorage.setItem(STORAGE_KEYS.apiKey, val);
-            localStorage.setItem(STORAGE_KEYS.model, modelVal);
-            apiKey = val;
-            geminiModel = modelVal;
-            updateAiStatusBadge();
-            apiKeyModalEl.classList.add('hidden');
-            apiKeyModalEl.classList.remove('flex');
-            showToast(`API Key & model (${modelVal}) tersimpan!`);
-        });
-        btnClearApiKeyEl.addEventListener('click', () => {
-            localStorage.removeItem(STORAGE_KEYS.apiKey);
-            localStorage.removeItem(STORAGE_KEYS.model);
-            apiKey = '';
-            geminiModel = DEFAULT_MODEL;
-            apiKeyInputEl.value = '';
-            apiModelInputEl.value = DEFAULT_MODEL;
-            updateAiStatusBadge();
-            showToast('API Key dihapus dari browser.');
-        });
-
-        // ==============================
-        // EDITOR VIDEO BAWAAN BROWSER
-        // ==============================
-        function syncEditorCanvasSize() {
-            if (selectedFrame === '16:9') {
-                editorCanvasEl.width = 640;
-                editorCanvasEl.height = 360;
-            } else {
-                editorCanvasEl.width = 360;
-                editorCanvasEl.height = 640;
-            }
-            editorRatioBadgeEl.textContent = selectedFrame;
-            if (editorClips.length > 0 && !editorIsPlaying) {
-                drawEditorFrame(editorClips[0]);
-            } else {
-                editorCtx.fillStyle = '#050b18';
-                editorCtx.fillRect(0, 0, editorCanvasEl.width, editorCanvasEl.height);
-                editorCtx.fillStyle = '#94a3b8';
-                editorCtx.font = 'bold 14px Inter, sans-serif';
-                editorCtx.textAlign = 'center';
-                editorCtx.fillText('Pratinjau Video', editorCanvasEl.width / 2, editorCanvasEl.height / 2);
-            }
-        }
-
-        function drawCoverMedia(mediaEl, w, h) {
-            const mw = mediaEl.videoWidth || mediaEl.naturalWidth || w;
-            const mh = mediaEl.videoHeight || mediaEl.naturalHeight || h;
-            const scale = Math.max(w / mw, h / mh);
-            const dw = mw * scale;
-            const dh = mh * scale;
-            const dx = (w - dw) / 2;
-            const dy = (h - dh) / 2;
-            editorCtx.drawImage(mediaEl, dx, dy, dw, dh);
-        }
-
-        function drawSubtitleOverlay(text, w, h) {
-            if (!text || !text.trim()) return;
-            const padX = 20;
-            const maxW = w - padX * 2;
-            editorCtx.font = 'bold 16px Inter, sans-serif';
-            editorCtx.textAlign = 'center';
-
-            const words = text.trim().split(/\s+/);
-            const lines = [];
-            let cur = '';
-            for (const word of words) {
-                const test = cur ? `${cur} ${word}` : word;
-                if (editorCtx.measureText(test).width > maxW && cur) {
-                    lines.push(cur);
-                    cur = word;
-                } else {
-                    cur = test;
-                }
-            }
-            if (cur) lines.push(cur);
-
-            const lineH = 22;
-            const boxH = lines.length * lineH + 16;
-            const startY = h - boxH - 28;
-
-            editorCtx.fillStyle = 'rgba(0, 0, 0, 0.65)';
-            editorCtx.fillRect(padX - 6, startY, maxW + 12, boxH);
-
-            editorCtx.fillStyle = '#ffffff';
-            lines.forEach((line, idx) => {
-                editorCtx.fillText(line, w / 2, startY + 22 + idx * lineH);
-            });
-        }
-
-        function drawEditorFrame(clip) {
-            const w = editorCanvasEl.width;
-            const h = editorCanvasEl.height;
-            editorCtx.fillStyle = '#000000';
-            editorCtx.fillRect(0, 0, w, h);
-            if (clip && clip.el) {
-                try {
-                    drawCoverMedia(clip.el, w, h);
-                } catch (_) {}
-            }
-            if (clip && clip.subtitle) {
-                drawSubtitleOverlay(clip.subtitle, w, h);
-            }
-        }
-
-        function moveEditorClip(idx, direction) {
-            const target = idx + direction;
-            if (target < 0 || target >= editorClips.length) return;
-            const temp = editorClips[idx];
-            editorClips[idx] = editorClips[target];
-            editorClips[target] = temp;
-            renderEditorClipsList();
-            if (!editorIsPlaying && editorClips[0]) {
-                drawEditorFrame(editorClips[0]);
-            }
-        }
-
-        function renderEditorClipsList() {
-            editorClipsListEl.innerHTML = '';
-            if (editorClips.length === 0) {
-                editorClipsListEl.innerHTML = '<p class="rounded-xl border border-dashed border-white/15 bg-slate-900/50 p-4 text-center text-xs text-slate-400">Belum ada klip. Klik <strong>+ Tambah Gambar / Video</strong> untuk memasukkan media (bisa pilih banyak sekaligus).</p>';
-                return;
-            }
-            editorClips.forEach((clip, idx) => {
-                const card = document.createElement('div');
-                card.className = 'rounded-2xl border border-white/10 bg-slate-900/75 p-3 space-y-2';
-
-                const top = document.createElement('div');
-                top.className = 'flex items-center justify-between gap-2';
-                const label = document.createElement('div');
-                label.className = 'min-w-0 flex items-center gap-2';
-                const badge = document.createElement('span');
-                badge.className = `rounded-full px-2 py-0.5 text-[10px] font-bold ${clip.type === 'video' ? 'bg-violet-500/20 text-violet-300' : 'bg-cyan-500/20 text-cyan-300'}`;
-                badge.textContent = `${idx + 1}. ${clip.type === 'video' ? 'VIDEO' : 'GAMBAR'}`;
-                const nameEl = document.createElement('span');
-                nameEl.className = 'truncate text-xs text-slate-200';
-                nameEl.textContent = clip.name;
-                label.appendChild(badge);
-                label.appendChild(nameEl);
-
-                const actions = document.createElement('div');
-                actions.className = 'flex shrink-0 items-center gap-1';
-
-                const upBtn = document.createElement('button');
-                upBtn.type = 'button';
-                upBtn.title = 'Geser naik';
-                upBtn.disabled = idx === 0;
-                upBtn.className = 'rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-white disabled:opacity-30';
-                upBtn.innerHTML = '<i data-lucide="arrow-up" class="h-3.5 w-3.5"></i>';
-                upBtn.addEventListener('click', () => moveEditorClip(idx, -1));
-
-                const downBtn = document.createElement('button');
-                downBtn.type = 'button';
-                downBtn.title = 'Geser turun';
-                downBtn.disabled = idx === editorClips.length - 1;
-                downBtn.className = 'rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-white disabled:opacity-30';
-                downBtn.innerHTML = '<i data-lucide="arrow-down" class="h-3.5 w-3.5"></i>';
-                downBtn.addEventListener('click', () => moveEditorClip(idx, 1));
-
-                const delBtn = document.createElement('button');
-                delBtn.type = 'button';
-                delBtn.title = 'Hapus klip';
-                delBtn.className = 'rounded-lg p-1 text-slate-400 transition hover:bg-rose-500/20 hover:text-rose-300';
-                delBtn.innerHTML = '<i data-lucide="trash-2" class="h-3.5 w-3.5"></i>';
-                delBtn.addEventListener('click', () => {
-                    const [removed] = editorClips.splice(idx, 1);
-                    if (removed && removed.url) {
-                        try { URL.revokeObjectURL(removed.url); } catch (_) {}
-                    }
-                    renderEditorClipsList();
-                    if (editorClips[0]) drawEditorFrame(editorClips[0]);
-                    else syncEditorCanvasSize();
-                });
-
-                actions.appendChild(upBtn);
-                actions.appendChild(downBtn);
-                actions.appendChild(delBtn);
-
-                top.appendChild(label);
-                top.appendChild(actions);
-
-                const controls = document.createElement('div');
-                controls.className = 'grid grid-cols-1 gap-2 sm:grid-cols-12';
-
-                const subInput = document.createElement('input');
-                subInput.type = 'text';
-                subInput.value = clip.subtitle;
-                subInput.placeholder = 'Teks / subtitle adegan ini...';
-                subInput.className = 'sm:col-span-9 rounded-xl border border-white/15 bg-slate-950/80 px-3 py-1.5 text-xs text-white placeholder-slate-400 focus:border-emerald-400 focus:outline-none';
-                subInput.addEventListener('input', () => {
-                    clip.subtitle = subInput.value;
-                    if (!editorIsPlaying) drawEditorFrame(clip);
-                });
-
-                const durInput = document.createElement('input');
-                durInput.type = 'number';
-                durInput.min = '1';
-                durInput.max = '60';
-                durInput.step = '0.5';
-                durInput.value = String(clip.duration);
-                durInput.title = 'Durasi (detik)';
-                durInput.className = 'sm:col-span-3 rounded-xl border border-white/15 bg-slate-950/80 px-2.5 py-1.5 text-xs text-white focus:border-emerald-400 focus:outline-none';
-                durInput.addEventListener('change', () => {
-                    const v = parseFloat(durInput.value);
-                    clip.duration = isNaN(v) ? 3 : Math.max(1, Math.min(60, v));
-                    durInput.value = String(clip.duration);
-                });
-
-                controls.appendChild(subInput);
-                controls.appendChild(durInput);
-
-                card.appendChild(top);
-                card.appendChild(controls);
-                editorClipsListEl.appendChild(card);
-            });
-            lucide.createIcons();
-        }
-
-        function stopEditorPlayback() {
-            editorIsPlaying = false;
-            if (editorRafId) cancelAnimationFrame(editorRafId);
-            editorRafId = null;
-            editorClips.forEach(c => {
-                if (c.type === 'video' && c.el) {
-                    try { c.el.pause(); } catch (_) {}
-                }
-            });
-        }
-
-        async function playEditorSequence(onFinished) {
-            if (editorClips.length === 0) {
-                showToast('Tambahkan minimal 1 gambar atau video.');
-                return;
-            }
-            stopEditorPlayback();
-            editorIsPlaying = true;
-
-            for (let i = 0; i < editorClips.length; i++) {
-                if (!editorIsPlaying) break;
-                const clip = editorClips[i];
-                editorStatusEl.textContent = `${editorIsExporting ? 'Merekam' : 'Memutar'} klip ${i + 1} / ${editorClips.length} (${clip.duration}s)...`;
-
-                if (clip.type === 'video' && clip.el) {
-                    clip.el.currentTime = 0;
-                    try { await clip.el.play(); } catch (_) {}
-                }
-
-                await new Promise(resolve => {
-                    const start = performance.now();
-                    const durMs = clip.duration * 1000;
-                    function step(now) {
-                        if (!editorIsPlaying) return resolve();
-                        drawEditorFrame(clip);
-                        if (now - start >= durMs) {
-                            if (clip.type === 'video' && clip.el) {
-                                try { clip.el.pause(); } catch (_) {}
-                            }
-                            return resolve();
-                        }
-                        editorRafId = requestAnimationFrame(step);
-                    }
-                    editorRafId = requestAnimationFrame(step);
-                });
-            }
-
-            editorIsPlaying = false;
-            if (typeof onFinished === 'function') onFinished();
-        }
-
-        btnOpenEditorEl.addEventListener('click', () => {
-            syncEditorCanvasSize();
-            renderEditorClipsList();
-            videoEditorModalEl.classList.remove('hidden');
-            videoEditorModalEl.classList.add('flex');
-        });
-        btnCloseEditorEl.addEventListener('click', () => {
-            stopEditorPlayback();
-            videoEditorModalEl.classList.add('hidden');
-            videoEditorModalEl.classList.remove('flex');
-        });
-        videoEditorModalEl.addEventListener('click', (e) => {
-            if (e.target === videoEditorModalEl) {
-                stopEditorPlayback();
-                videoEditorModalEl.classList.add('hidden');
-                videoEditorModalEl.classList.remove('flex');
-            }
-        });
-        btnEditorAddFilesEl.addEventListener('click', () => editorFileInputEl.click());
-        editorFileInputEl.addEventListener('change', (e) => {
-            const files = Array.from(e.target.files || []);
-            if (!files.length) return;
-            files.forEach((file) => {
-                const url = URL.createObjectURL(file);
-                const isVideo = file.type.startsWith('video/');
-                const clip = {
-                    id: `${Date.now()}-${Math.random()}`,
-                    type: isVideo ? 'video' : 'image',
-                    name: file.name,
-                    url,
-                    duration: isVideo ? 5 : 3,
-                    subtitle: '',
-                    el: null
-                };
-                if (isVideo) {
-                    const v = document.createElement('video');
-                    v.src = url;
-                    v.muted = false;
-                    v.volume = 1.0;
-                    v.playsInline = true;
-                    v.addEventListener('loadedmetadata', () => {
-                        if (v.duration && isFinite(v.duration)) {
-                            clip.duration = Math.min(60, Math.max(1, Math.round(v.duration * 2) / 2));
-                            renderEditorClipsList();
-                        }
-                        if (editorClips[0] === clip) drawEditorFrame(clip);
-                    });
-                    clip.el = v;
-                } else {
-                    const img = new Image();
-                    img.src = url;
-                    img.addEventListener('load', () => {
-                        if (editorClips[0] === clip) drawEditorFrame(clip);
-                    });
-                    clip.el = img;
-                }
-                editorClips.push(clip);
-            });
-            editorFileInputEl.value = '';
-            renderEditorClipsList();
-            showToast(`${files.length} media ditambahkan ke Editor Video.`);
-        });
-
-        btnEditorClearEl.addEventListener('click', () => {
-            stopEditorPlayback();
-            editorClips.forEach(c => { try { URL.revokeObjectURL(c.url); } catch (_) {} });
-            editorClips = [];
-            renderEditorClipsList();
-            syncEditorCanvasSize();
-            editorStatusEl.textContent = 'Semua klip dikosongkan.';
-        });
-
-        btnEditorPlayEl.addEventListener('click', () => {
-            if (editorIsExporting) return;
-            ensureEditorAudioPipeline();
-            playEditorSequence(() => {
-                editorStatusEl.textContent = 'Pratinjau selesai.';
-            });
-        });
-
-        btnEditorExportEl.addEventListener('click', () => {
-            if (editorClips.length === 0) return showToast('Tambahkan minimal 1 gambar atau video.');
-            if (editorIsExporting) return;
-            if (!editorCanvasEl.captureStream || typeof MediaRecorder === 'undefined') {
-                return showToast('Browser ini belum mendukung export video.');
-            }
-
-            editorIsExporting = true;
-            btnEditorExportEl.disabled = true;
-            btnEditorPlayEl.disabled = true;
-
-            const audioPipe = ensureEditorAudioPipeline();
-            const videoStream = editorCanvasEl.captureStream(30);
-            const combinedTracks = [...videoStream.getVideoTracks()];
-
-            if (audioPipe) {
-                editorClips.forEach((clip) => {
-                    if (clip.type === 'video' && clip.el && !clip.audioSource) {
-                        try {
-                            const src = audioPipe.ctx.createMediaElementSource(clip.el);
-                            src.connect(audioPipe.dest);
-                            src.connect(audioPipe.ctx.destination);
-                            clip.audioSource = src;
-                        } catch (_) {}
-                    }
-                });
-                audioPipe.dest.stream.getAudioTracks().forEach(t => combinedTracks.push(t));
-            }
-
-            const stream = new MediaStream(combinedTracks);
-            const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
-                ? 'video/webm;codecs=vp9,opus'
-                : (MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm');
-            let recorder;
-            try {
-                recorder = new MediaRecorder(stream, { mimeType: mime });
-            } catch (_) {
-                recorder = new MediaRecorder(stream);
-            }
-            const chunks = [];
-
-            recorder.ondataavailable = (ev) => {
-                if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-            };
-            recorder.onstop = () => {
-                const blob = new Blob(chunks, { type: 'video/webm' });
-                const dlUrl = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = dlUrl;
-                a.download = `digi-ai-video-${Date.now()}.webm`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                setTimeout(() => URL.revokeObjectURL(dlUrl), 3000);
-
-                editorIsExporting = false;
-                btnEditorExportEl.disabled = false;
-                btnEditorPlayEl.disabled = false;
-                editorStatusEl.textContent = 'Export selesai! File .webm otomatis diunduh.';
-                showToast('Video .webm berhasil diekspor!');
-            };
-
-            recorder.start();
-            playEditorSequence(() => {
-                if (recorder.state !== 'inactive') recorder.stop();
-            });
-        });
-
-        // Inisialisasi awal (tanpa auto-fetch API saat halaman dibuka)
-        updateAiStatusBadge();
-        renderVideoRefSlots();
-        restoreProjectState();
-        loadInitialTopics();
-    </script>
+      }
+      saveState();
+      document.getElementById('promptModal').classList.add('hidden');
+      showToast('Perubahan prompt disimpan.');
+    };
+
+    document.getElementById('btnCopyAllImgPrompts').onclick = () => {
+      const text = [state.storyboardPrompt, ...state.imagePrompts].filter(Boolean).join('\n\n');
+      if (!text) return showToast('Belum ada prompt gambar.');
+      navigator.clipboard.writeText(text);
+      showToast('Semua prompt gambar disalin!');
+    };
+
+    document.getElementById('btnCopyModalPrompts').onclick = () => {
+      const text = currentPromptModalMode === 'image'
+        ? [state.storyboardPrompt, ...state.imagePrompts].filter(Boolean).join('\n\n')
+        : state.videoPrompts.filter(Boolean).join('\n\n');
+      navigator.clipboard.writeText(text);
+      showToast('Prompt disalin ke clipboard!');
+    };
+
+    document.getElementById('btnGenImages').onclick = () => {
+      if (!state.hasUserRef && state.storyboardPrompt) dispatchSingleImage(0);
+      state.imagePrompts.forEach((p, i) => {
+        if (p) setTimeout(() => dispatchSingleImage(i + 1), (i + 1) * 500);
+      });
+    };
+
+    document.getElementById('btnGenVideos').onclick = () => {
+      state.videoPrompts.forEach((p, i) => {
+        if (p) setTimeout(() => dispatchSingleVideo(i), i * 500);
+      });
+    };
+
+    document.getElementById('btnSesuaikan').onclick = () => {
+      showToast('Gunakan tombol Prompt di Kolom 3 untuk menyesuaikan deskripsi video dengan gambar terbaru.');
+      openPromptModal('video');
+    };
+
+    document.getElementById('btnGabungkan').onclick = mergeVideosWithCrossfade;
+    document.getElementById('btnDownloadFull').onclick = () => downloadUrl(state.fullVideoUrl, 'digi-ai-video-full.webm');
+
+    document.getElementById('btnApiKey').onclick = () => {
+      document.getElementById('inputGeminiKey').value = state.geminiKey || '';
+      document.getElementById('apiModal').classList.remove('hidden');
+    };
+    document.getElementById('btnCloseApiModal').onclick = () => document.getElementById('apiModal').classList.add('hidden');
+    document.getElementById('btnSaveApiKey').onclick = () => {
+      state.geminiKey = document.getElementById('inputGeminiKey').value.trim();
+      saveState();
+      document.getElementById('apiModal').classList.add('hidden');
+      showToast('Gemini API Key disimpan.');
+    };
+
+    document.getElementById('btnReset').onclick = () => {
+      if (!confirm('Reset semua data proyek ini?')) return;
+      localStorage.removeItem('digi_ai_v2_state');
+      state = structuredClone(defaultState);
+      renderAll();
+      showToast('Proyek direset.');
+    };
+
+    // Init
+    renderAll();
+  </script>
 </body>
 </html>
