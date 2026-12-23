@@ -47,11 +47,19 @@
   <!-- ================= HEADER ================= -->
   <header class="glass sticky top-0 z-50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50">
     <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-violet-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 text-white font-bold text-lg">
-        D
+      <!-- Logo DIGI.AI: membaca file asli di folder yang sama, fallback ke logo.png lalu lencana D -->
+      <div class="w-11 h-11 rounded-xl bg-white flex items-center justify-center shadow-lg shadow-cyan-500/25 border border-cyan-300/40 overflow-hidden shrink-0 p-0.5">
+        <img
+          id="brandLogoImg"
+          src="Gemini_Generated_Image_d1u92ad1u92ad1u9.png"
+          alt="Logo DIGI.AI"
+          class="w-full h-full object-contain"
+          onerror="handleLogoFallback(this)"
+        />
+        <span id="brandLogoFallback" class="hidden w-full h-full rounded-lg bg-gradient-to-br from-cyan-400 to-violet-600 flex items-center justify-center text-white font-bold text-lg">D</span>
       </div>
       <div>
-        <h1 class="text-sm font-bold tracking-wide text-white leading-tight">DIGI AI</h1>
+        <h1 class="text-sm font-bold tracking-wide text-white leading-tight">DIGI.AI</h1>
         <p class="text-[11px] text-slate-400">Rancang ide cerita lalu generate gambar &amp; video sekaligus</p>
       </div>
     </div>
@@ -81,7 +89,7 @@
   <!-- ================= MAIN 3 COLUMNS ================= -->
   <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 max-w-[1600px] w-full mx-auto">
 
-    <!-- ========== KOLOM 1: MASTER PROMPT ========== -->
+    <!-- ========== KOLOM 1: MASTER PROMPT (CHATBOT) ========== -->
     <section class="lg:col-span-4 glass rounded-2xl flex flex-col overflow-hidden min-h-[620px]">
       <div class="px-4 py-2.5 border-b border-slate-700/60 flex items-center justify-between bg-slate-900/40">
         <span class="text-xs font-semibold tracking-wider text-cyan-300">1. MASTER PROMPT</span>
@@ -102,15 +110,20 @@
         <button type="button" data-ep="5" class="ep-pill px-2.5 py-1 rounded-full text-[11px] bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-300 transition">Episode 5 (40s)</button>
       </div>
 
-      <!-- Input Prompt & Upload Ref -->
+      <!-- Input Chatbot & Upload Ref -->
       <div class="p-3 border-t border-slate-700/60 bg-slate-900/40 space-y-2.5">
-        <div class="flex items-center gap-2">
+        <div class="flex items-end gap-2">
           <label class="cursor-pointer shrink-0 p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-300" title="Upload Gambar Referensi (muncul di Kolom 2)">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
             <input type="file" id="masterRefUpload" accept="image/*" class="hidden" />
           </label>
-          <input id="masterInput" type="text" placeholder="Tulis ide cerita atau minta naskah..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-800/80 border border-slate-600/60 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400" />
-          <button id="btnChatSend" type="button" class="shrink-0 p-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition" title="Kirim &amp; susun prompt naskah">
+          <textarea
+            id="masterInput"
+            rows="2"
+            placeholder="Tulis pesan chatbot atau ide cerita..."
+            class="flex-1 px-3.5 py-2 rounded-xl bg-slate-800/80 border border-slate-600/60 text-sm text-white placeholder-slate-400 caret-cyan-400 resize-none focus:outline-none focus:border-cyan-400 leading-snug"
+          ></textarea>
+          <button id="btnChatSend" type="button" class="shrink-0 p-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition" title="Kirim pesan (atau buat naskah jika dari Ide Viral)">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
           </button>
         </div>
@@ -258,7 +271,7 @@
       <div class="px-5 py-3 border-b border-slate-700/70 flex items-center justify-between">
         <div>
           <h2 class="text-sm font-bold text-white">Pemicu Ide Konten Viral</h2>
-          <p class="text-[11px] text-slate-400">Otomatis berganti setiap halaman dibuka — klik 1 opsi untuk langsung masuk ke Kartu 1</p>
+          <p class="text-[11px] text-slate-400">Otomatis berganti setiap halaman dibuka — klik 1 opsi untuk masuk ke kolom input</p>
         </div>
         <button id="btnCloseIdeaModal" type="button" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
@@ -281,12 +294,24 @@
 
   <!-- ================= SCRIPT ================= -->
   <script>
+    // Fallback berurutan untuk logo: file asli -> logo.png -> lencana huruf D
+    window.handleLogoFallback = function (img) {
+      if (!img.dataset.triedLogoPng) {
+        img.dataset.triedLogoPng = '1';
+        img.src = 'logo.png';
+      } else {
+        img.style.display = 'none';
+        const fallback = document.getElementById('brandLogoFallback');
+        if (fallback) fallback.classList.remove('hidden');
+      }
+    };
+
     const STORAGE_KEY = 'digi_ai_v2_state';
     const DEFAULT_WELCOME_HTML = `
       <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700/60 text-slate-200 leading-relaxed">
         Halo! Ceritakan ide konten, skrip, atau gaya visual yang Anda inginkan — atau klik tombol <strong>Ide Viral (3)</strong> di kanan atas untuk memilih topik otomatis.
         <br><br>
-        Setelah siap, klik tombol kirim (<strong>▲</strong>) atau <strong>GENERATE 5 GAMBAR &amp; VIDEO</strong> untuk mengisi prompt di Kolom 2 dan Kolom 3.
+        Gunakan tombol kirim (<strong>▲</strong>) untuk ngobrol biasa atau membuat naskah jika teks berasal dari <strong>Ide Viral</strong>.
       </div>
     `;
 
@@ -310,6 +335,7 @@
     let state = loadState();
     let currentPromptModalMode = 'image';
     let isGeneratingPrompts = false;
+    let pendingViralIdea = false;
 
     function loadState() {
       try {
@@ -376,7 +402,7 @@
     }
 
     function resetChatLog(messageHtml) {
-      document.getElementById('chatLog').innerHTML = messageHtml || DEFAULT_WELCOME_HTML;
+      document.getElementById('chatLog').innerHTML = messageHtml !== undefined ? messageHtml : DEFAULT_WELCOME_HTML;
     }
 
     function resetFullVideoPreview() {
@@ -588,6 +614,38 @@
       }
     });
 
+    // ---------- CHATBOT BIASA (SAAT BUKAN DARI IDE VIRAL) ----------
+    async function sendNormalChat(message) {
+      const aiStatus = document.getElementById('aiStatus');
+      aiStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Mengetik...';
+
+      try {
+        if (state.geminiKey) {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [{
+                  text: `Kamu adalah asisten kreatif Digi AI untuk konten video pendek. Jawab dengan singkat, jelas, dan membantu dalam bahasa Indonesia.\n\nPesan pengguna: ${message}`
+                }]
+              }]
+            }),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          addChatMessage(reply || 'Siap! Ada detail lain yang ingin diubah?');
+        } else {
+          addChatMessage(`Pesan diterima: "${message}".\n(Isi API Key Gemini di kanan atas agar chatbot membalas dinamis, atau klik "GENERATE 5 GAMBAR & VIDEO" untuk langsung membuat paket prompt.)`);
+        }
+      } catch (err) {
+        addChatMessage(`Gagal membalas (${err.message}). Cek API Key Gemini Anda.`);
+      } finally {
+        aiStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> AI Siap';
+      }
+    }
+
     // ---------- GENERATE PROMPT (KOLOM 1) ----------
     function applyLocalPromptTemplate(topic) {
       state.storyboardPrompt = `Storyboard sheet untuk "${topic}", karakter dan atmosfer konsisten, pencahayaan sinematik dramatis, rasio ${state.ratio}.`;
@@ -654,15 +712,38 @@ Balas HANYA dalam format JSON valid tanpa markdown:
       }
     }
 
+    // Tombol Kirim: buat naskah jika dari Ide Viral, selain itu chatbot biasa
+    function handleChatSendButton() {
+      const input = document.getElementById('masterInput');
+      const val = input.value.trim();
+      if (!val) return;
+
+      state.masterTopic = val;
+      addChatMessage(val, true);
+      input.value = '';
+      saveState();
+
+      if (pendingViralIdea) {
+        pendingViralIdea = false;
+        generatePackagePrompts(val);
+      } else {
+        sendNormalChat(val);
+      }
+      input.focus();
+    }
+
+    // Tombol GENERATE 5 GAMBAR & VIDEO: selalu susun paket prompt
     function submitMasterPrompt() {
       const input = document.getElementById('masterInput');
       const val = input.value.trim() || state.masterTopic;
       if (!val) return showToast('Tulis ide cerita terlebih dahulu di Kolom 1.');
+      pendingViralIdea = false;
       state.masterTopic = val;
       addChatMessage(val, true);
       input.value = '';
       saveState();
       generatePackagePrompts(val);
+      input.focus();
     }
 
     // ---------- GABUNGKAN VIDEO DENGAN CROSSFADE ----------
@@ -849,6 +930,7 @@ Balas HANYA dalam format JSON valid tanpa markdown:
       `).join('');
     }
 
+    // Pilih Ide Viral: tanpa toast & tanpa bubble duplikat, langsung ke input + kursor di akhir teks
     window.selectIdeaToCard1 = function (idx) {
       const idea = currentIdeaBatch[idx];
       if (!idea) return;
@@ -856,12 +938,12 @@ Balas HANYA dalam format JSON valid tanpa markdown:
       const input = document.getElementById('masterInput');
       input.value = idea.prompt;
       state.masterTopic = idea.prompt;
+      pendingViralIdea = true;
       saveState();
-      addChatMessage(`[Ide Terpilih — ${idea.kategori}]\n${idea.prompt}`, true);
 
       document.getElementById('ideaModal').classList.add('hidden');
       input.focus();
-      showToast('Ide masuk ke Kartu 1! Klik kirim (▲) atau GENERATE 5 GAMBAR & VIDEO.');
+      input.setSelectionRange(input.value.length, input.value.length);
     };
 
     // ---------- EVENT BINDINGS ----------
@@ -885,18 +967,23 @@ Balas HANYA dalam format JSON valid tanpa markdown:
       btn.onclick = () => {
         const ep = btn.dataset.ep;
         const input = document.getElementById('masterInput');
+        pendingViralIdea = false;
         input.value = `Episode ${ep}: `;
         input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
       };
     });
 
-    document.getElementById('btnChatSend').onclick = submitMasterPrompt;
+    document.getElementById('btnChatSend').onclick = handleChatSendButton;
     document.getElementById('btnMasterGenerate').onclick = submitMasterPrompt;
     document.getElementById('masterInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
+      if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
-        submitMasterPrompt();
+        handleChatSendButton();
       }
+    });
+    document.getElementById('masterInput').addEventListener('input', (e) => {
+      if (!e.target.value.trim()) pendingViralIdea = false;
     });
 
     document.getElementById('btnOpenImgPrompt').onclick = () => openPromptModal('image');
@@ -972,25 +1059,25 @@ Balas HANYA dalam format JSON valid tanpa markdown:
       showToast('Gemini API Key disimpan.');
     };
 
+    // Reset Proyek: langsung kosong tanpa notif teks maupun toast
     document.getElementById('btnReset').onclick = () => {
       if (!confirm('Reset semua data proyek ini?')) return;
       localStorage.removeItem(STORAGE_KEY);
       state = createEmptyState();
-      document.getElementById('masterInput').value = '';
-      resetChatLog(`
-        <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700/60 text-slate-200 leading-relaxed">
-          Proyek sudah direset. Ceritakan ide konten baru atau klik <strong>Ide Viral (3)</strong> di kanan atas.
-        </div>
-      `);
+      pendingViralIdea = false;
+      const input = document.getElementById('masterInput');
+      input.value = '';
+      resetChatLog('');
       resetFullVideoPreview();
       renderAll();
-      showToast('Proyek berhasil direset.');
+      input.focus();
     };
 
     // ---------- INIT ----------
     currentIdeaBatch = getRotatedIdeas();
     resetChatLog();
     renderAll();
+    document.getElementById('masterInput').focus();
   </script>
 </body>
 </html>
