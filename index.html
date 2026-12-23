@@ -60,19 +60,19 @@
       <!-- Status Bridge Tampermonkey -->
       <span id="bridgeStatus" class="px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-600/60 text-slate-300 flex items-center gap-1.5" title="Status jembatan ke Tampermonkey & snapgen.ai">
         <span class="w-2 h-2 rounded-full bg-amber-400" id="bridgeDot"></span>
-        <span>Bridge Siap</span>
+        <span id="bridgeLabel">Bridge Siap</span>
       </span>
 
-      <button id="btnReset" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-600/50 text-slate-200 transition">
+      <button id="btnReset" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-rose-600/30 hover:border-rose-400/50 border border-slate-600/50 text-slate-200 transition">
         Reset Proyek
       </button>
 
       <!-- Tombol Pemicu Ide Konten Viral -->
-      <button id="btnBeritaViral" class="px-3 py-1.5 rounded-lg bg-violet-600/25 hover:bg-violet-600/40 border border-violet-500/40 text-violet-200 flex items-center gap-1.5 transition">
+      <button id="btnBeritaViral" type="button" class="px-3 py-1.5 rounded-lg bg-violet-600/25 hover:bg-violet-600/40 border border-violet-500/40 text-violet-200 flex items-center gap-1.5 transition">
         <span>Ide Viral (3)</span>
       </button>
 
-      <button id="btnApiKey" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 transition">
+      <button id="btnApiKey" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 transition">
         API Key
       </button>
     </div>
@@ -91,21 +91,15 @@
       </div>
 
       <!-- Area Obrolan -->
-      <div id="chatLog" class="flex-1 p-4 space-y-3 overflow-y-auto text-sm">
-        <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700/60 text-slate-200 leading-relaxed">
-          Halo! Ceritakan ide konten, skrip, atau gaya visual yang Anda inginkan — atau klik tombol <strong>Ide Viral (3)</strong> di kanan atas untuk memilih topik otomatis.
-          <br><br>
-          Setelah siap, klik <strong>GENERATE 5 GAMBAR &amp; VIDEO</strong> di bawah untuk mengisi prompt di Kolom 2 dan Kolom 3.
-        </div>
-      </div>
+      <div id="chatLog" class="flex-1 p-4 space-y-3 overflow-y-auto text-sm"></div>
 
       <!-- Pilihan Episode Cepat -->
       <div class="px-4 pb-2 flex flex-wrap gap-1.5">
-        <button data-ep="1" class="ep-pill px-2.5 py-1 rounded-full text-[11px] bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-300 transition">Episode 1 (40s)</button>
-        <button data-ep="2" class="ep-pill px-2.5 py-1 rounded-full text-[11px] bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-300 transition">Episode 2 (40s)</button>
-        <button data-ep="3" class="ep-pill px-2.5 py-1 rounded-full text-[11px] bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-300 transition">Episode 3 (40s)</button>
-        <button data-ep="4" class="ep-pill px-2.5 py-1 rounded-full text-[11px] bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-300 transition">Episode 4 (40s)</button>
-        <button data-ep="5" class="ep-pill px-2.5 py-1 rounded-full text-[11px] bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-300 transition">Episode 5 (40s)</button>
+        <button type="button" data-ep="1" class="ep-pill px-2.5 py-1 rounded-full text-[11px] bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-300 transition">Episode 1 (40s)</button>
+        <button type="button" data-ep="2" class="ep-pill px-2.5 py-1 rounded-full text-[11px] bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-300 transition">Episode 2 (40s)</button>
+        <button type="button" data-ep="3" class="ep-pill px-2.5 py-1 rounded-full text-[11px] bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-300 transition">Episode 3 (40s)</button>
+        <button type="button" data-ep="4" class="ep-pill px-2.5 py-1 rounded-full text-[11px] bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-300 transition">Episode 4 (40s)</button>
+        <button type="button" data-ep="5" class="ep-pill px-2.5 py-1 rounded-full text-[11px] bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-300 transition">Episode 5 (40s)</button>
       </div>
 
       <!-- Input Prompt & Upload Ref -->
@@ -116,7 +110,7 @@
             <input type="file" id="masterRefUpload" accept="image/*" class="hidden" />
           </label>
           <input id="masterInput" type="text" placeholder="Tulis ide cerita atau minta naskah..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-800/80 border border-slate-600/60 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400" />
-          <button id="btnChatSend" class="shrink-0 p-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition" title="Kirim pesan ke obrolan">
+          <button id="btnChatSend" type="button" class="shrink-0 p-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition" title="Kirim &amp; susun prompt naskah">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
           </button>
         </div>
@@ -124,10 +118,10 @@
         <div class="flex items-center gap-2">
           <!-- Ratio Toggle -->
           <div class="flex rounded-xl overflow-hidden border border-slate-600/60 bg-slate-900 shrink-0 text-xs font-semibold">
-            <button id="ratio916" class="px-2.5 py-2 bg-cyan-500 text-slate-950 transition">9:16</button>
-            <button id="ratio169" class="px-2.5 py-2 text-slate-300 hover:bg-slate-800 transition">16:9</button>
+            <button id="ratio916" type="button" class="px-2.5 py-2 bg-cyan-500 text-slate-950 transition">9:16</button>
+            <button id="ratio169" type="button" class="px-2.5 py-2 text-slate-300 hover:bg-slate-800 transition">16:9</button>
           </div>
-          <button id="btnMasterGenerate" class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 hover:opacity-95 text-slate-950 font-bold text-xs tracking-wide shadow-lg shadow-violet-500/20 transition">
+          <button id="btnMasterGenerate" type="button" class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 hover:opacity-95 text-slate-950 font-bold text-xs tracking-wide shadow-lg shadow-violet-500/20 transition">
             GENERATE 5 GAMBAR &amp; VIDEO
           </button>
         </div>
@@ -138,7 +132,7 @@
     <section class="lg:col-span-4 glass rounded-2xl flex flex-col overflow-hidden min-h-[620px]">
       <div class="px-4 py-2.5 border-b border-slate-700/60 flex items-center justify-between bg-slate-900/40">
         <span class="text-xs font-semibold tracking-wider text-violet-300">2. IMAGE (5 PROMPT)</span>
-        <button id="btnCopyAllImgPrompts" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-slate-200 transition">
+        <button id="btnCopyAllImgPrompts" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-slate-200 transition">
           Salin Semua
         </button>
       </div>
@@ -148,7 +142,7 @@
 
       <!-- Footer Kolom 2 -->
       <div class="p-3 border-t border-slate-700/60 bg-slate-900/40 flex flex-wrap items-center justify-between gap-2">
-        <button id="btnOpenImgPrompt" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-slate-200 transition">
+        <button id="btnOpenImgPrompt" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-slate-200 transition">
           Prompt
         </button>
 
@@ -157,7 +151,7 @@
           <span>Auto lanjut ke Video</span>
         </label>
 
-        <button id="btnGenImages" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 hover:opacity-95 text-white font-bold text-xs shadow-lg shadow-cyan-500/20 transition">
+        <button id="btnGenImages" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 hover:opacity-95 text-white font-bold text-xs shadow-lg shadow-cyan-500/20 transition">
           Generate
         </button>
       </div>
@@ -168,7 +162,7 @@
       <div class="px-4 py-2.5 border-b border-slate-700/60 flex items-center justify-between bg-slate-900/40">
         <span class="text-xs font-semibold tracking-wider text-emerald-300">3. VIDEO (5 ADEGAN × 8s)</span>
         <div class="flex items-center gap-1.5">
-          <button id="btnSesuaikan" class="text-[11px] px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 transition">Sesuaikan</button>
+          <button id="btnSesuaikan" type="button" class="text-[11px] px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 transition">Sesuaikan</button>
           <span id="activeRatioBadge" class="text-[11px] px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">9:16</span>
         </div>
       </div>
@@ -178,13 +172,13 @@
         <div class="col-span-5 flex flex-col gap-2">
           <div id="videoSlots" class="flex flex-col gap-2"></div>
           <div class="grid grid-cols-1 gap-1.5 pt-1">
-            <button id="btnGenVideos" class="py-1.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/40 text-emerald-200 text-xs font-semibold transition">
+            <button id="btnGenVideos" type="button" class="py-1.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/40 text-emerald-200 text-xs font-semibold transition">
               Generate
             </button>
-            <button id="btnOpenVidPrompt" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-xs font-semibold transition">
+            <button id="btnOpenVidPrompt" type="button" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-xs font-semibold transition">
               Prompt
             </button>
-            <button id="btnGabungkan" class="py-1.5 rounded-lg bg-violet-600/35 hover:bg-violet-600/50 border border-violet-400/50 text-violet-100 text-xs font-semibold transition">
+            <button id="btnGabungkan" type="button" class="py-1.5 rounded-lg bg-violet-600/35 hover:bg-violet-600/50 border border-violet-400/50 text-violet-100 text-xs font-semibold transition">
               Gabungkan
             </button>
           </div>
@@ -215,7 +209,7 @@
 
       <!-- Footer Download -->
       <div class="p-3 border-t border-slate-700/60 bg-slate-900/40">
-        <button id="btnDownloadFull" disabled class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs tracking-wide transition">
+        <button id="btnDownloadFull" type="button" disabled class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs tracking-wide transition">
           DOWNLOAD VIDEO (.webm)
         </button>
       </div>
@@ -228,12 +222,12 @@
     <div class="glass w-full max-w-2xl rounded-2xl border border-slate-600/70 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
       <div class="px-5 py-3 border-b border-slate-700/70 flex items-center justify-between">
         <h2 id="promptModalTitle" class="text-sm font-bold text-white">Edit Prompt</h2>
-        <button id="btnClosePromptModal" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+        <button id="btnClosePromptModal" type="button" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
       <div id="promptModalBody" class="p-5 overflow-y-auto space-y-3"></div>
       <div class="px-5 py-3 border-t border-slate-700/70 flex justify-end gap-2 bg-slate-900/50">
-        <button id="btnCopyModalPrompts" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs text-slate-200">Salin Semua</button>
-        <button id="btnSavePromptModal" class="px-4 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-xs font-bold text-slate-950">Simpan Perubahan</button>
+        <button id="btnCopyModalPrompts" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs text-slate-200">Salin Semua</button>
+        <button id="btnSavePromptModal" type="button" class="px-4 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-xs font-bold text-slate-950">Simpan Perubahan</button>
       </div>
     </div>
   </div>
@@ -243,7 +237,7 @@
     <div class="glass w-full max-w-md rounded-2xl border border-slate-600/70 shadow-2xl overflow-hidden">
       <div class="px-5 py-3 border-b border-slate-700/70 flex items-center justify-between">
         <h2 class="text-sm font-bold text-white">Pengaturan API Key</h2>
-        <button id="btnCloseApiModal" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+        <button id="btnCloseApiModal" type="button" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
       <div class="p-5 space-y-3 text-xs">
         <div>
@@ -253,7 +247,7 @@
         </div>
       </div>
       <div class="px-5 py-3 border-t border-slate-700/70 flex justify-end gap-2 bg-slate-900/50">
-        <button id="btnSaveApiKey" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950">Simpan</button>
+        <button id="btnSaveApiKey" type="button" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950">Simpan</button>
       </div>
     </div>
   </div>
@@ -266,16 +260,16 @@
           <h2 class="text-sm font-bold text-white">Pemicu Ide Konten Viral</h2>
           <p class="text-[11px] text-slate-400">Otomatis berganti setiap halaman dibuka — klik 1 opsi untuk langsung masuk ke Kartu 1</p>
         </div>
-        <button id="btnCloseIdeaModal" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+        <button id="btnCloseIdeaModal" type="button" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
 
       <div id="ideaOptionsContainer" class="p-4 space-y-2.5"></div>
 
       <div class="px-5 py-3 border-t border-slate-700/70 flex items-center justify-between bg-slate-900/50">
-        <button id="btnShuffleIdeas" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs text-slate-200 transition">
+        <button id="btnShuffleIdeas" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs text-slate-200 transition">
           Acak 3 Ide Lain
         </button>
-        <button id="btnCancelIdeaModal" class="px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white transition">
+        <button id="btnCancelIdeaModal" type="button" class="px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white transition">
           Tutup
         </button>
       </div>
@@ -287,37 +281,56 @@
 
   <!-- ================= SCRIPT ================= -->
   <script>
+    const STORAGE_KEY = 'digi_ai_v2_state';
+    const DEFAULT_WELCOME_HTML = `
+      <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700/60 text-slate-200 leading-relaxed">
+        Halo! Ceritakan ide konten, skrip, atau gaya visual yang Anda inginkan — atau klik tombol <strong>Ide Viral (3)</strong> di kanan atas untuk memilih topik otomatis.
+        <br><br>
+        Setelah siap, klik tombol kirim (<strong>▲</strong>) atau <strong>GENERATE 5 GAMBAR &amp; VIDEO</strong> untuk mengisi prompt di Kolom 2 dan Kolom 3.
+      </div>
+    `;
+
     // ---------- STATE ----------
-    const defaultState = {
-      ratio: '9:16',
-      geminiKey: '',
-      masterTopic: '',
-      storyboardPrompt: '',
-      hasUserRef: false,
-      imagePrompts: ['', '', '', '', ''],
-      videoPrompts: ['', '', '', '', ''],
-      refSlot: { url: '', status: 'idle' },
-      imageSlots: Array.from({ length: 5 }, () => ({ url: '', status: 'idle' })),
-      videoSlots: Array.from({ length: 5 }, () => ({ url: '', status: 'idle' })),
-      fullVideoUrl: '',
-    };
+    function createEmptyState() {
+      return {
+        ratio: '9:16',
+        geminiKey: '',
+        masterTopic: '',
+        storyboardPrompt: '',
+        hasUserRef: false,
+        imagePrompts: ['', '', '', '', ''],
+        videoPrompts: ['', '', '', '', ''],
+        refSlot: { url: '', status: 'idle' },
+        imageSlots: Array.from({ length: 5 }, () => ({ url: '', status: 'idle' })),
+        videoSlots: Array.from({ length: 5 }, () => ({ url: '', status: 'idle' })),
+        fullVideoUrl: '',
+      };
+    }
 
     let state = loadState();
     let currentPromptModalMode = 'image';
+    let isGeneratingPrompts = false;
 
     function loadState() {
       try {
-        const saved = JSON.parse(localStorage.getItem('digi_ai_v2_state') || '{}');
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        const base = createEmptyState();
         return {
-          ...defaultState,
-          ...saved,
-          refSlot: { url: '', status: 'idle' },
-          imageSlots: Array.from({ length: 5 }, () => ({ url: '', status: 'idle' })),
-          videoSlots: Array.from({ length: 5 }, () => ({ url: '', status: 'idle' })),
-          fullVideoUrl: '',
+          ...base,
+          ratio: saved.ratio === '16:9' ? '16:9' : '9:16',
+          geminiKey: typeof saved.geminiKey === 'string' ? saved.geminiKey : '',
+          masterTopic: typeof saved.masterTopic === 'string' ? saved.masterTopic : '',
+          storyboardPrompt: typeof saved.storyboardPrompt === 'string' ? saved.storyboardPrompt : '',
+          hasUserRef: Boolean(saved.hasUserRef),
+          imagePrompts: Array.isArray(saved.imagePrompts) && saved.imagePrompts.length === 5
+            ? saved.imagePrompts
+            : base.imagePrompts,
+          videoPrompts: Array.isArray(saved.videoPrompts) && saved.videoPrompts.length === 5
+            ? saved.videoPrompts
+            : base.videoPrompts,
         };
       } catch {
-        return structuredClone(defaultState);
+        return createEmptyState();
       }
     }
 
@@ -331,10 +344,18 @@
         imagePrompts: state.imagePrompts,
         videoPrompts: state.videoPrompts,
       };
-      localStorage.setItem('digi_ai_v2_state', JSON.stringify(toSave));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
     }
 
     // ---------- HELPERS ----------
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
@@ -352,6 +373,22 @@
       div.textContent = text;
       log.appendChild(div);
       log.scrollTop = log.scrollHeight;
+    }
+
+    function resetChatLog(messageHtml) {
+      document.getElementById('chatLog').innerHTML = messageHtml || DEFAULT_WELCOME_HTML;
+    }
+
+    function resetFullVideoPreview() {
+      const player = document.getElementById('fullVideoPreview');
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+      player.classList.add('hidden');
+      document.getElementById('fullVideoPlaceholder').classList.remove('hidden');
+      document.getElementById('btnDownloadFull').disabled = true;
+      document.getElementById('mergeProgressBar').style.width = '0%';
+      document.getElementById('mergeProgressText').textContent = '0%';
     }
 
     function statusBadge(status) {
@@ -405,8 +442,8 @@
                 ↑
                 <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, ${item.idx})" />
               </label>
-              <button class="hover:text-emerald-300 text-slate-400" title="Download" onclick="downloadImageSlot(${item.idx})">↓</button>
-              <button class="hover:text-violet-300 text-slate-400" title="Regenerate via SnapGen Bridge" onclick="dispatchSingleImage(${item.idx})">↻</button>
+              <button type="button" class="hover:text-emerald-300 text-slate-400" title="Download" onclick="downloadImageSlot(${item.idx})">↓</button>
+              <button type="button" class="hover:text-violet-300 text-slate-400" title="Regenerate via SnapGen Bridge" onclick="dispatchSingleImage(${item.idx})">↻</button>
             </div>
           </div>
         </div>
@@ -428,13 +465,13 @@
               ${statusBadge(slot.status)}
             </div>
             <div class="flex items-center gap-2 mt-1 text-[11px] text-slate-400">
-              <button class="hover:text-white" title="Putar di Video full" onclick="previewSingleVideo(${i})">▶</button>
+              <button type="button" class="hover:text-white" title="Putar di Video full" onclick="previewSingleVideo(${i})">▶</button>
               <label class="cursor-pointer hover:text-cyan-300" title="Upload">
                 ↑
                 <input type="file" accept="video/*" class="hidden" onchange="handleVideoUpload(event, ${i})" />
               </label>
-              <button class="hover:text-emerald-300" title="Download" onclick="downloadVideoSlot(${i})">↓</button>
-              <button class="hover:text-violet-300" title="Regenerate" onclick="dispatchSingleVideo(${i})">↻</button>
+              <button type="button" class="hover:text-emerald-300" title="Download" onclick="downloadVideoSlot(${i})">↓</button>
+              <button type="button" class="hover:text-violet-300" title="Regenerate" onclick="dispatchSingleVideo(${i})">↻</button>
             </div>
           </div>
         </div>
@@ -503,20 +540,26 @@
 
     window.dispatchSingleImage = function (idx) {
       if (idx === 0) {
+        const prompt = state.storyboardPrompt || state.imagePrompts[0];
+        if (!prompt) return showToast('Prompt Storyboard masih kosong. Buat prompt di Kolom 1 dulu.');
         state.refSlot.status = 'loading';
         renderImageGrid();
-        sendToSnapGen(0, 'image', state.storyboardPrompt || state.imagePrompts[0]);
+        sendToSnapGen(0, 'image', prompt);
       } else {
+        const prompt = state.imagePrompts[idx - 1];
+        if (!prompt) return showToast(`Prompt Gambar ${idx} masih kosong. Buat prompt di Kolom 1 dulu.`);
         state.imageSlots[idx - 1].status = 'loading';
         renderImageGrid();
-        sendToSnapGen(idx, 'image', state.imagePrompts[idx - 1]);
+        sendToSnapGen(idx, 'image', prompt);
       }
     };
 
     window.dispatchSingleVideo = function (i) {
+      const prompt = state.videoPrompts[i];
+      if (!prompt) return showToast(`Prompt Video ${i + 1} masih kosong. Buat prompt di Kolom 1 dulu.`);
       state.videoSlots[i].status = 'loading';
       renderVideoSlots();
-      sendToSnapGen(i + 1, 'video', state.videoPrompts[i]);
+      sendToSnapGen(i + 1, 'video', prompt);
     };
 
     window.addEventListener('digi:snapgen-result', (e) => {
@@ -524,7 +567,7 @@
       if (!res || !res.url) return;
 
       document.getElementById('bridgeDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
-      document.querySelector('#bridgeStatus span:last-child').textContent = 'Bridge Aktif';
+      document.getElementById('bridgeLabel').textContent = 'Bridge Aktif';
 
       if (res.type === 'image') {
         if (res.slot === 0) state.refSlot = { url: res.url, status: 'done' };
@@ -546,7 +589,28 @@
     });
 
     // ---------- GENERATE PROMPT (KOLOM 1) ----------
+    function applyLocalPromptTemplate(topic) {
+      state.storyboardPrompt = `Storyboard sheet untuk "${topic}", karakter dan atmosfer konsisten, pencahayaan sinematik dramatis, rasio ${state.ratio}.`;
+      state.imagePrompts = [
+        `Adegan pembuka (hook visual) tentang ${topic}, angle dramatis, pencahayaan kontras, detail tajam, rasio ${state.ratio}.`,
+        `Adegan 2 penjelasan konteks utama tentang ${topic}, visual dokumenter sinematik, komposisi seimbang, rasio ${state.ratio}.`,
+        `Adegan 3 pengungkapan fakta/detail menarik tentang ${topic}, close-up atmosferik, warna moody, rasio ${state.ratio}.`,
+        `Adegan 4 klimaks cerita tentang ${topic}, perspektif lebar yang epik, pencahayaan dramatis, rasio ${state.ratio}.`,
+        `Adegan penutup tentang ${topic}, nuansa reflektif dan kuat untuk ajakan interaksi penonton, rasio ${state.ratio}.`
+      ];
+      state.videoPrompts = [
+        `Klip 8 detik adegan 1 tentang ${topic}, kamera zoom-in perlahan ke subjek utama, pencahayaan dramatis, gerakan halus, rasio ${state.ratio}.`,
+        `Klip 8 detik adegan 2 tentang ${topic}, panning kamera pelan menelusuri latar utama, nuansa dokumenter realistis, rasio ${state.ratio}.`,
+        `Klip 8 detik adegan 3 tentang ${topic}, fokus detail dengan efek depth of field lembut, atmosfer misterius, rasio ${state.ratio}.`,
+        `Klip 8 detik adegan 4 tentang ${topic}, gerakan kamera dinamis mengikuti momen puncak cerita, pencahayaan sinematik, rasio ${state.ratio}.`,
+        `Klip 8 detik adegan 5 tentang ${topic}, kamera zoom-out perlahan memberi kesan penutup yang kuat dan tenang, rasio ${state.ratio}.`
+      ];
+    }
+
     async function generatePackagePrompts(topic) {
+      if (isGeneratingPrompts) return;
+      isGeneratingPrompts = true;
+
       const aiStatus = document.getElementById('aiStatus');
       aiStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Menyusun...';
 
@@ -564,28 +628,41 @@ Balas HANYA dalam format JSON valid tanpa markdown:
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] }),
           });
+          if (!res.ok) throw new Error(`HTTP ${res.status} — cek API Key Gemini Anda.`);
           const data = await res.json();
           const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
           const clean = raw.replace(/```json|```/g, '').trim();
           const parsed = JSON.parse(clean);
           state.storyboardPrompt = parsed.storyboard || '';
-          state.imagePrompts = (parsed.images || []).slice(0, 5);
-          state.videoPrompts = (parsed.videos || []).slice(0, 5);
+          state.imagePrompts = Array.from({ length: 5 }, (_, i) => (parsed.images || [])[i] || '');
+          state.videoPrompts = Array.from({ length: 5 }, (_, i) => (parsed.videos || [])[i] || '');
         } else {
-          state.storyboardPrompt = `Storyboard sheet untuk "${topic}", karakter konsisten, pencahayaan sinematik, rasio ${state.ratio}.`;
-          state.imagePrompts = [1, 2, 3, 4, 5].map(n => `Adegan ${n} tentang ${topic}, sinematik, detail tajam, komposisi rasio ${state.ratio}, gaya visual konsisten.`);
-          state.videoPrompts = [1, 2, 3, 4, 5].map(n => `Klip 8 detik adegan ${n} tentang ${topic}, gerakan kamera halus, pencahayaan dramatis, rasio ${state.ratio}.`);
+          applyLocalPromptTemplate(topic);
         }
 
         saveState();
-        addChatMessage(`Selesai! Prompt untuk 1 Storyboard, 5 Gambar (Kolom 2), dan 5 Video (Kolom 3) sudah siap. Klik tombol "Prompt" di masing-masing kolom untuk melihat atau mengedit.`);
-        showToast('Paket prompt berhasil dibuat!');
+        addChatMessage(`Selesai! Prompt untuk 1 Storyboard, 5 Gambar (Kolom 2), dan 5 Video (Kolom 3) sudah siap.\nKlik tombol "Prompt" di Kolom 2 atau Kolom 3 untuk melihat/mengedit.`);
+        showToast('Paket prompt naskah berhasil dibuat!');
       } catch (err) {
-        addChatMessage(`Gagal memproses prompt: ${err.message}`);
-        showToast('Gagal generate prompt. Cek API Key.');
+        applyLocalPromptTemplate(topic);
+        saveState();
+        addChatMessage(`Catatan: API Gemini bermasalah (${err.message}).\nMenggunakan template lokal agar Anda tetap bisa langsung lanjut mengedit prompt di Kolom 2 dan 3.`);
+        showToast('Dipakai template lokal (API Key bermasalah).');
       } finally {
+        isGeneratingPrompts = false;
         aiStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> AI Siap';
       }
+    }
+
+    function submitMasterPrompt() {
+      const input = document.getElementById('masterInput');
+      const val = input.value.trim() || state.masterTopic;
+      if (!val) return showToast('Tulis ide cerita terlebih dahulu di Kolom 1.');
+      state.masterTopic = val;
+      addChatMessage(val, true);
+      input.value = '';
+      saveState();
+      generatePackagePrompts(val);
     }
 
     // ---------- GABUNGKAN VIDEO DENGAN CROSSFADE ----------
@@ -609,7 +686,10 @@ Balas HANYA dalam format JSON valid tanpa markdown:
       const ctx = canvas.getContext('2d');
 
       const stream = canvas.captureStream(30);
-      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp8' });
+      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
+        ? 'video/webm;codecs=vp8'
+        : 'video/webm';
+      const recorder = new MediaRecorder(stream, { mimeType });
       const chunks = [];
       recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
 
@@ -700,12 +780,12 @@ Balas HANYA dalam format JSON valid tanpa markdown:
         body.innerHTML = `
           <div>
             <label class="text-[11px] font-semibold text-violet-300">Storyboard / Referensi</label>
-            <textarea id="editStoryboard" rows="2" class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-600 text-xs text-white focus:outline-none focus:border-cyan-400">${state.storyboardPrompt}</textarea>
+            <textarea id="editStoryboard" rows="2" class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-600 text-xs text-white focus:outline-none focus:border-cyan-400">${escapeHtml(state.storyboardPrompt)}</textarea>
           </div>
           ${state.imagePrompts.map((p, i) => `
             <div>
               <label class="text-[11px] font-semibold text-slate-300">Gambar ${i + 1}</label>
-              <textarea data-idx="${i}" rows="2" class="edit-prompt-item w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-600 text-xs text-white focus:outline-none focus:border-cyan-400">${p}</textarea>
+              <textarea data-idx="${i}" rows="2" class="edit-prompt-item w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-600 text-xs text-white focus:outline-none focus:border-cyan-400">${escapeHtml(p)}</textarea>
             </div>
           `).join('')}
         `;
@@ -714,7 +794,7 @@ Balas HANYA dalam format JSON valid tanpa markdown:
         body.innerHTML = state.videoPrompts.map((p, i) => `
           <div>
             <label class="text-[11px] font-semibold text-emerald-300">Video ${i + 1} (8s)</label>
-            <textarea data-idx="${i}" rows="2" class="edit-prompt-item w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-600 text-xs text-white focus:outline-none focus:border-cyan-400">${p}</textarea>
+            <textarea data-idx="${i}" rows="2" class="edit-prompt-item w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-600 text-xs text-white focus:outline-none focus:border-cyan-400">${escapeHtml(p)}</textarea>
           </div>
         `).join('');
       }
@@ -755,15 +835,16 @@ Balas HANYA dalam format JSON valid tanpa markdown:
       const container = document.getElementById('ideaOptionsContainer');
       container.innerHTML = currentIdeaBatch.map((idea, idx) => `
         <button
+          type="button"
           onclick="selectIdeaToCard1(${idx})"
           class="w-full text-left p-3.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 hover:border-cyan-400/60 transition group"
         >
           <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-200">${idea.kategori}</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-200">${escapeHtml(idea.kategori)}</span>
             <span class="text-[10px] text-cyan-300 opacity-0 group-hover:opacity-100 transition">Klik → Kartu 1</span>
           </div>
-          <div class="text-sm font-semibold text-white">${idea.judul}</div>
-          <div class="text-xs text-slate-400 mt-0.5">${idea.prompt}</div>
+          <div class="text-sm font-semibold text-white">${escapeHtml(idea.judul)}</div>
+          <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(idea.prompt)}</div>
         </button>
       `).join('');
     }
@@ -780,7 +861,7 @@ Balas HANYA dalam format JSON valid tanpa markdown:
 
       document.getElementById('ideaModal').classList.add('hidden');
       input.focus();
-      showToast('Ide masuk ke Kartu 1! Klik GENERATE 5 GAMBAR & VIDEO untuk mulai.');
+      showToast('Ide masuk ke Kartu 1! Klik kirim (▲) atau GENERATE 5 GAMBAR & VIDEO.');
     };
 
     // ---------- EVENT BINDINGS ----------
@@ -803,28 +884,20 @@ Balas HANYA dalam format JSON valid tanpa markdown:
     document.querySelectorAll('.ep-pill').forEach(btn => {
       btn.onclick = () => {
         const ep = btn.dataset.ep;
-        document.getElementById('masterInput').value = `Episode ${ep}: `;
-        document.getElementById('masterInput').focus();
+        const input = document.getElementById('masterInput');
+        input.value = `Episode ${ep}: `;
+        input.focus();
       };
     });
 
-    document.getElementById('btnChatSend').onclick = () => {
-      const val = document.getElementById('masterInput').value.trim();
-      if (!val) return;
-      state.masterTopic = val;
-      addChatMessage(val, true);
-      document.getElementById('masterInput').value = '';
-      saveState();
-    };
-
-    document.getElementById('btnMasterGenerate').onclick = () => {
-      const val = document.getElementById('masterInput').value.trim() || state.masterTopic;
-      if (!val) return showToast('Tulis ide cerita terlebih dahulu di Kolom 1.');
-      state.masterTopic = val;
-      addChatMessage(val, true);
-      document.getElementById('masterInput').value = '';
-      generatePackagePrompts(val);
-    };
+    document.getElementById('btnChatSend').onclick = submitMasterPrompt;
+    document.getElementById('btnMasterGenerate').onclick = submitMasterPrompt;
+    document.getElementById('masterInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitMasterPrompt();
+      }
+    });
 
     document.getElementById('btnOpenImgPrompt').onclick = () => openPromptModal('image');
     document.getElementById('btnOpenVidPrompt').onclick = () => openPromptModal('video');
@@ -857,11 +930,14 @@ Balas HANYA dalam format JSON valid tanpa markdown:
       const text = currentPromptModalMode === 'image'
         ? [state.storyboardPrompt, ...state.imagePrompts].filter(Boolean).join('\n\n')
         : state.videoPrompts.filter(Boolean).join('\n\n');
+      if (!text) return showToast('Belum ada prompt untuk disalin.');
       navigator.clipboard.writeText(text);
       showToast('Prompt disalin ke clipboard!');
     };
 
     document.getElementById('btnGenImages').onclick = () => {
+      const hasAny = state.storyboardPrompt || state.imagePrompts.some(Boolean);
+      if (!hasAny) return showToast('Prompt gambar masih kosong. Buat dulu di Kolom 1.');
       if (!state.hasUserRef && state.storyboardPrompt) dispatchSingleImage(0);
       state.imagePrompts.forEach((p, i) => {
         if (p) setTimeout(() => dispatchSingleImage(i + 1), (i + 1) * 500);
@@ -869,6 +945,8 @@ Balas HANYA dalam format JSON valid tanpa markdown:
     };
 
     document.getElementById('btnGenVideos').onclick = () => {
+      const hasAny = state.videoPrompts.some(Boolean);
+      if (!hasAny) return showToast('Prompt video masih kosong. Buat dulu di Kolom 1.');
       state.videoPrompts.forEach((p, i) => {
         if (p) setTimeout(() => dispatchSingleVideo(i), i * 500);
       });
@@ -896,14 +974,22 @@ Balas HANYA dalam format JSON valid tanpa markdown:
 
     document.getElementById('btnReset').onclick = () => {
       if (!confirm('Reset semua data proyek ini?')) return;
-      localStorage.removeItem('digi_ai_v2_state');
-      state = structuredClone(defaultState);
+      localStorage.removeItem(STORAGE_KEY);
+      state = createEmptyState();
+      document.getElementById('masterInput').value = '';
+      resetChatLog(`
+        <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700/60 text-slate-200 leading-relaxed">
+          Proyek sudah direset. Ceritakan ide konten baru atau klik <strong>Ide Viral (3)</strong> di kanan atas.
+        </div>
+      `);
+      resetFullVideoPreview();
       renderAll();
-      showToast('Proyek direset.');
+      showToast('Proyek berhasil direset.');
     };
 
-    // Init
+    // ---------- INIT ----------
     currentIdeaBatch = getRotatedIdeas();
+    resetChatLog();
     renderAll();
   </script>
 </body>
